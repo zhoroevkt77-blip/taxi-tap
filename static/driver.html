@@ -667,7 +667,7 @@ const YI_P = {
   check:'<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   alert:'<path d="M12 9v4M12 17h.01M10.4 3.9 2.6 17.5A1.9 1.9 0 0 0 4.2 20h15.6a1.9 1.9 0 0 0 1.6-2.5L13.6 3.9a1.9 1.9 0 0 0-3.2 0z"/>'};
-const YI_IMG = {tools:"ic_wrench", car:"c_taxi", message:"n_help", pin:"c_addr", wallet:"n_earn", check:"ic_check", clock:"c_trips", map:"c_map"};
+const YI_IMG = {info:"c_book", tools:"ic_wrench", car:"c_taxi", message:"n_help", pin:"c_addr", wallet:"n_earn", check:"ic_check", clock:"c_trips", map:"c_map"};
 function yi(n, cls) { const f = YI_IMG[n] || "ic_" + n; return `<img class="yi${cls ? " " + cls : ""}" src="/static/${f}.webp?v=24" alt="">`; }
 let ME_D = {};
 function workHTML() {
@@ -868,9 +868,11 @@ function cabChips() {
   if (work) work.remove();
   const wlHTML = wl.map(w => `<a class="cl" href="${w.href}">${yi(w.ic, "s")}<span>${esc(w.t)}${w.sub ? `<small>${esc(w.sub)}</small>` : ""}</span>${w.n ? `<em class="cln">${w.n}</em>` : ""}<i>›</i></a>`).join("");
   ul.innerHTML = `<button id="dgChip" class="dgc">${yi("tools", "s")}<span>Диагностика</span><em class="${DIAG_N ? "n" : DIAG_N === 0 ? "z" : ""}">${DIAG_N ? DIAG_N : DIAG_N === 0 ? "✓" : ""}</em><i>›</i></button>` + wlHTML + warn.filter(w => has(w[2])).map(w => `<button data-cw="${w[2]}" class="w ${w[3]}">${yi(w[0], "s")}<span>${w[1]}</span><i>›</i></button>`).join("")
-    + list.map(x => `<button data-cc="${x[2]}">${yi(x[0], "s")}<span>${x[1]}</span><i>›</i></button><div class="ccbody" data-cb="${x[2]}"></div>`).join("");
+    + list.map(x => `<button data-cc="${x[2]}">${yi(x[0], "s")}<span>${x[1]}</span><i>›</i></button><div class="ccbody" data-cb="${x[2]}"></div>`).join("")
+    + `<button id="ccTut">${yi("info", "s")}<span>Кантип колдонуу</span><i>›</i></button>`;
   (V.querySelector(".dcab") || V.querySelector(".rolesw") || h2).after(ul);
-  list.forEach(x => { const b = ul.querySelector(`[data-cb="${x[2]}"]`); x[3].forEach(e => b.appendChild(e)); });   // бөлүмдөр чиптин астына көчөт
+  list.forEach(x => { const b = ul.querySelector(`[data-cb="${x[2]}"]`); x[3].forEach(e => b.appendChild(e)); });
+  ul.querySelector("#ccTut").onclick = tutOpen;   // бөлүмдөр чиптин астына көчөт
   const toggle = (k, force) => {
     const btn = ul.querySelector(`[data-cc="${k}"]`); if (!btn) return;
     const y0 = btn.getBoundingClientRect().top, open = force ?? !btn.classList.contains("open");

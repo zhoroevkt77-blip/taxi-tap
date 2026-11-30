@@ -608,7 +608,7 @@ function drawer(open) {
   const it = (k, img, t, sub) => `<button data-dk="${k}"><img src="/static/${img}.webp?v=24" alt=""><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
   d.innerHTML = `<div class="drw-dim"></div><div class="drw-p"><button class="drw-me" data-dk="cab"><span class="drw-av">${ME_AV ? `<img src="${esc(ME_AV)}" alt="">` : "👤"}</span><span><b id="drwNm">Менин кабинетим</b><small>Профиль, сүрөт</small></span></button>
     <div class="drw-l">${it("qH", "c_trips", "Сапарларым")}${it("qA", "c_addr", "Тандалган даректер")}${it("cPay", "c_card", "Төлөм ыкмасы", "Накталай")}${it("cPromo", "c_gift", "Промокод")}${it("cSafe", "c_shield", "Коопсуздук")}
-      <a href="${ME_BOT ? "https://t.me/" + ME_BOT : "/terms"}" target="_blank"><img src="/static/n_help.webp?v=24" alt=""><span>Колдоо</span></a>${it("tut", "c_info", "Кантип колдонуу", "11 кадамдык көрсөтмө")}${it("qS", "c_set", "Жөндөөлөр")}
+      <a href="${ME_BOT ? "https://t.me/" + ME_BOT : "/terms"}" target="_blank"><img src="/static/n_help.webp?v=24" alt=""><span>Колдоо</span></a>${it("tut", "c_book", "Кантип колдонуу", "11 кадамдык көрсөтмө")}${it("qS", "c_set", "Жөндөөлөр")}
       <a class="y" href="/driver"><img src="/static/r_car.webp?v=24" alt=""><span>Айдоочу болуу</span></a></div>
     <a class="drw-ver" href="/terms">Колдонмо тууралуу · шарттар</a></div>`;
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
@@ -1294,7 +1294,7 @@ async function viewCabinet() {
       <div class="cab-q"><button id="qH"><img src="/static/c_trips.webp?v=24" alt="">Сапарлар</button><a href="${me.bot ? "https://t.me/" + me.bot : "/terms"}" target="_blank"><img src="/static/c_help.webp?v=24" alt="">Колдоо</a>
         <button id="qA"><img src="/static/c_addr.webp?v=24" alt="">Даректер</button><button id="qS"><img src="/static/c_set.webp?v=24" alt="">Жөндөөлөр</button></div>
     <div id="cabMore"></div>
-    ${li("cTut", "c_info", "Кантип колдонуу", "Заказ берүүдөн баалоого чейин — 11 кадам")}
+    ${li("cTut", "c_book", "Кантип колдонуу", "Заказ берүүдөн баалоого чейин — 11 кадам")}
     ${li("cPromo", "c_gift", "Промокод", promo ? "Кийинки заказга: " + esc(promo) : "Промокод киргизүү")}
     ${li("cPay", "c_card", "Төлөм ыкмасы", "Накталай — айдоочуга түз")}
     ${li("cMap", "c_map", "Картаны жакшыртуу", "Жер кошуу, катаны оңдоо")}
