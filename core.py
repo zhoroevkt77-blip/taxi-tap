@@ -2968,8 +2968,17 @@ def all_tariffs():
     """Аймак күйүк болсо — ошол шаардын тарифи гана (башкалары колдонулбайт)."""
     saved = {t["city"]: t for t in query("SELECT * FROM tariffs", (), "all")}
     cities = (list(dict.fromkeys(u["city"] for u in _area["units"])) or [AREA_CITY]) if AREA_ON else list(CITIES)
+    cities += [c for c in zone_tariff_cities() if c not in cities]     # зонага гана тиешелүү тарифтер (мис. «Сузак айылы»)
     return [dict(saved.get(c) or dict(CITY_TARIFFS.get(c) or DEFAULT_TARIFF, city=c),
                  saved=c in saved) for c in cities]
+
+
+ZONE_TARIFFS_KEY = "zone_tariff_cities"
+
+
+def zone_tariff_cities():
+    """Райондун эмес, тариф зонасынын гана тарифтери (админ зона тартканда тандайт)."""
+    return list(dict.fromkeys((get_setting(ZONE_TARIFFS_KEY) or []) + [z["city"] for z in tariff_zones()]))
 
 
 # ==================== Жөндөөлөр (админ панелинен) ====================
@@ -3436,6 +3445,19 @@ def migrate_manas_1127b():
     t = get_tariff("Манас") or {}
     set_tariff("Манас", t.get("base", 34), 11, t.get("per_min", 3), t.get("min_price", 39), t.get("inc_km", 1.5), t.get("inc_min", 3))
     print("migrate: Манас 11 сом/км", flush=True)
+
+
+def migrate_suzak_village_1130():
+    """Бир жолку (2026-11-30, Кайраттын уруксаты): «Сузак айылы» тарифи — Яндекстин 24 сомунан ~10% арзан.
+    Админ Аймак → «Тариф зонасын тартуу» менен айылды тартып, ушул тарифти тандайт."""
+    if get_setting("mig_suzak_v_1130"):
+        return
+    set_setting("mig_suzak_v_1130", 1)
+    set_tariff("Сузак айылы", 18, 9, 2, 22, 1.5, 3)     # отуруу 18 → 10го тегеректелип 22ден ашпайт
+    zc = get_setting(ZONE_TARIFFS_KEY) or []
+    if "Сузак айылы" not in zc:
+        set_setting(ZONE_TARIFFS_KEY, zc + ["Сузак айылы"])
+    print("migrate: «Сузак айылы» тарифи 22/9/2", flush=True)
 
 
 def voice_migrate_thanks():

@@ -1024,7 +1024,7 @@ class H(BaseHTTPRequestHandler):
                                "traffic": core.get_setting("traffic_model") or {}, "hist": (core.get_setting("auto_hist") or [])[-5:],
                                "min_quotes": core.AUTO_MIN_QUOTES, "min_offers": core.AUTO_MIN_OFFERS})
         if action == "area_units":
-            return self._json({"units": core.area_units_gj(), "zones": core.tariff_zones()})
+            return self._json({"units": core.area_units_gj(), "zones": core.tariff_zones(), "ztariffs": core.zone_tariff_cities()})
         if action == "fixed_routes":
             return self._json({"items": core.fixed_routes(), "r": core.FIXED_R_KM})
         if action == "client":
@@ -1371,6 +1371,7 @@ def start(port=None):
         core.voice_migrate_thanks()
         core.migrate_manas_1127()
         core.migrate_manas_1127b()
+        core.migrate_suzak_village_1130()
     except Exception as e:
         print("voice migrate:", e, flush=True)
     srv = ThreadingHTTPServer(("0.0.0.0", port), H)

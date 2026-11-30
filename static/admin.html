@@ -785,7 +785,7 @@ async function viewArea() {
       L.marker(g.getBounds().getCenter(), {interactive:false, icon:L.divIcon({className:"ulbl", html:`<span>${esc(u.name)}</span>`, iconSize:[0, 0]})}).addTo(alyr);
     });
     UNITS = x.units || []; borderList();
-    ZONES = x.zones || []; CITIES_T = [...new Set((x.units || []).map(u => u.city))];
+    ZONES = x.zones || []; CITIES_T = [...new Set([...(x.units || []).map(u => u.city), ...(x.ztariffs || [])])];
     ZONES.forEach(z => { const g = L.geoJSON(z.gj, {style:{color:"#E8A100", weight:3, dashArray:"6 4", fillColor:"#FFC21A", fillOpacity:.3}}).addTo(alyr);
       g.bindTooltip(`🎯 Тариф зонасы: «${esc(z.city)}»`, {sticky:true});
       L.marker(g.getBounds().getCenter(), {interactive:false, icon:L.divIcon({className:"ulbl", html:`<span>🎯 ${esc(z.city)}</span>`, iconSize:[0, 0]})}).addTo(alyr); });
