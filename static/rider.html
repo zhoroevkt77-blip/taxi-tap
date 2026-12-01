@@ -270,8 +270,10 @@ async function reverse(lat, lon) {
     const j = await r.json();
     if (my !== revSeq) return null;
     const a = j.address || {};
-    const street = a.road || a.pedestrian || a.neighbourhood || a.suburb || "";
-    return (street ? street + (a.house_number ? " " + a.house_number : "") : (j.display_name || "").split(",")[0]) || "Картадагы чекит";
+    // Район/облус/айыл өкмөтү сыяктуу чоң аймактын атын дарек катары көрсөтпөйбүз (мис. «Токтогул району» — туура эмес)
+    const big = x => !x || /район|району|област|облус|округ|аймагы|өкмөт|kyrgyz|кыргыз/i.test(x);
+    const street = [a.road, a.pedestrian, a.neighbourhood, a.suburb].find(x => !big(x)) || "";
+    return street ? street + (a.house_number ? " " + a.house_number : "") : "Картадагы чекит";
   } catch (e) { return "Картадагы чекит"; }
 }
 // ---------- пин жана карта ----------
