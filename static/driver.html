@@ -125,7 +125,7 @@ body.onl .navme i{background:rgba(255,190,0,.42);box-shadow:0 0 18px 6px rgba(25
 body.onl.gpsweak .navme i{background:rgba(255,120,30,.5);box-shadow:0 0 16px 6px rgba(255,110,20,.55);animation:navWeak .7s ease-in-out infinite}
 @keyframes navWeak{0%,100%{transform:scale(.8);opacity:.35}50%{transform:scale(1.25);opacity:1}}
 </style>
-<link rel="stylesheet" href="/static/theme.css?v=174">
+<link rel="stylesheet" href="/static/theme.css?v=176">
 <link rel="stylesheet" href="/static/dark.css?v=21">
 <script src="/static/night.js?v=2"></script>
 </head>
@@ -785,7 +785,7 @@ function viewCabinet(part) {
     <p class="muted" style="margin-top:-2px">Жергиликтүү жерлердин аттарын (той-кана, дүкөн, көчө) кошуңуз — жүргүнчүлөр дарек жазганда табылат.</p>
     ${linksHTML(D.bot).replace("🔗 Такси ТАП! шилтемелери", `<span class="yh" style="display:inline-flex!important;margin:0">${yi("link", "s")}Такси ТАП! шилтемелери</span>`)}
     <p class="muted">Жүргүнчүлөргө жүргүнчүнүн шилтемесин, тааныш айдоочуларга айдоочунун шилтемесин жөнөтүңүз.</p>
-    <button class="outb ib2" id="cabOut">${yi("out", "s")}Чыгуу</button></div>`);
+    <button class="outb ib2" id="cabOut">${yi("out", "s")}Аккаунттан чыгуу</button></div>`);
   bindLinks(); window.SHEET && SHEET.expand();
   if (C) cabChips();
   if ($("#avBox")) {
@@ -1655,8 +1655,8 @@ function viewHelp() {
 function confirmOut() {
   if (busy()) return busyBox("⚠️ Сиз заказ аткарып жатасыз", "Адегенде сапарды бүтүрүңүз же жокко чыгарыңыз.");
   overlay(`<div class="lgx"><div class="lg-ic">🚪</div><h2>Аккаунттан чыгасызбы?</h2>${D && D.online ? `<div class="lg-warn">🟢 Сиз азыр <b>линиядасыз</b>. Чыксаңыз линиядан да чыгасыз — заказ келбей калат.</div>` : ""}
-      <p class="muted">Кайра кирүү үчүн номериңизди Telegram аркылуу кайра ырастайсыз.</p>
-      <button class="btn lg-red" id="lgYes">Ооба, чыгуу</button><button class="btn ghost" id="lgNo">Калуу</button></div>`);
+      <p class="muted">Кайра кирүү үчүн телефон номериңизди жазып, Telegram аркылуу кайра ырастайсыз.</p>
+      <button class="btn lg-red" id="lgYes">Ооба, чыгам</button><button class="btn ghost" id="lgNo">Жок, калам</button></div>`);
   $("#lgNo").onclick = closeOverlay;
   $("#lgYes").onclick = async () => { $("#lgYes").disabled = true; if (D && D.online) await api("/api/d/online", {on:false}); await api("/api/logout", {}); location.replace("/driver"); };
 }

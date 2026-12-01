@@ -179,7 +179,7 @@ html.uidark .drw-p{background:#1c1d22}html.uidark .drw-l button,html.uidark .drw
 #nearMsg.hnote{font-size:13.5px!important;gap:8px!important;margin-top:9px!important;line-height:1.35!important}#nearMsg.hnote:before{width:18px!important;height:18px!important;font-size:12px!important;border-width:1.5px!important}
 </style>
 <link rel="preload" as="image" href="/static/h_taxi.webp?v=24"><link rel="preload" as="image" href="/static/h_box.webp?v=24"><link rel="preload" as="image" href="/static/h_girl.webp?v=25"><link rel="preload" as="image" href="/static/h_map.webp?v=25">
-<link rel="stylesheet" href="/static/theme.css?v=174">
+<link rel="stylesheet" href="/static/theme.css?v=176">
 <link rel="stylesheet" href="/static/dark.css?v=21">
 <script src="/static/night.js?v=2"></script>
 </head>
@@ -1150,8 +1150,8 @@ function confirmOut() {
       <p class="muted">Сизде жүрүп жаткан сапар бар. Адегенде сапарды бүтүрүңүз же жокко чыгарыңыз.</p>
       <button class="btn main" id="lgBack">Сапарга кайтуу</button></div>`, () => { $("#lgBack").onclick = () => { closeBox(); viewRide(); }; });
   sheetBox(`<div class="lgx"><div class="lg-ic">🚪</div><h2>Аккаунттан чыгасызбы?</h2>
-      <p class="muted">Кайра кирүү үчүн номериңизди Telegram аркылуу кайра ырастайсыз.</p>
-      <button class="btn lg-red" id="lgYes">Ооба, чыгуу</button><button class="btn ghost" id="lgNo">Калуу</button></div>`, () => {
+      <p class="muted">Кайра кирүү үчүн телефон номериңизди жазып, Telegram аркылуу кайра ырастайсыз.</p>
+      <button class="btn lg-red" id="lgYes">Ооба, чыгам</button><button class="btn ghost" id="lgNo">Жок, калам</button></div>`, () => {
     $("#lgNo").onclick = closeBox;
     $("#lgYes").onclick = async () => { $("#lgYes").disabled = true; await api("/api/logout", {}); location.replace("/"); };
   });
@@ -1302,7 +1302,7 @@ async function viewCabinet() {
     ${li("cMap", "c_map", "Картаны жакшыртуу", "Жер кошуу, катаны оңдоо")}
     ${li("cSafe", "c_shield", "Коопсуздук", "112, сапарды бөлүшүү")}
     ${li("cInfo", "c_info", "Маалымат", "Колдонуу шарттары, купуялык", "/terms")}
-    ${installHTML()}<button class="cab-out" id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M3 12h11M10 8l4 4-4 4"/></svg>Чыгуу</button>`;
+    ${installHTML()}<button class="cab-out" id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M3 12h11M10 8l4 4-4 4"/></svg>Аккаунттан чыгуу</button>`;
   $("#home").scrollTop = 0;
   $("#cabBack").onclick = () => { S.mode = prevView === "menu" ? "idle" : "idle"; viewIdle(); };
   bindInstall();

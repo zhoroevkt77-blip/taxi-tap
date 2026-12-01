@@ -478,7 +478,7 @@ body.dnav .sheet{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-bot
 body.dnav .sheet.folded{clip-path:inset(0 0 calc(100% - 92px) 0 round 22px 22px 0 0)}
 
 /* чыгуу эскертүүсү */
-.lgx{text-align:center}.lgx h2{margin:4px 0 6px}.lgx p{font-size:16.5px;line-height:1.45;margin:6px 0}
+.lgx{text-align:center;position:relative;z-index:3}.lgx p{max-width:270px;margin-left:auto!important;margin-right:auto!important}.lgx h2{margin:4px 0 6px}.lgx p{font-size:16.5px;line-height:1.45;margin:6px 0}
 .lg-ic{width:72px;height:72px;border-radius:50%;background:#fff1f1;display:flex;align-items:center;justify-content:center;font-size:36px;margin:4px auto 10px}
 .lg-warn{background:#fff8e6;border-radius:14px;padding:11px 12px;text-align:left;font-size:16px;line-height:1.4;margin:10px 0;color:#5a4300}
 .btn.lg-red{background:#e5343a!important;color:#fff!important;box-shadow:none}
@@ -610,7 +610,7 @@ img[src*="/static/c_"]:not([src*="c_car."]):not([src*="c_hdr"]):not([src*="c_tax
 .cab2 .cab-q>*{border-radius:20px;box-shadow:0 8px 20px rgba(20,20,30,.08)}
 #home.cabbg .ccard{background:#fff;box-shadow:0 8px 20px rgba(20,20,30,.07);border-radius:22px;padding:8px 14px 8px 10px;min-height:60px}
 #home.cabbg .ccard .cimg{width:52px;height:52px}
-#home.cabbg .cab-out{background:linear-gradient(180deg,#ffd84a,#ffc400 60%,#ffb300)!important;color:#16161a!important;border:0!important;box-shadow:0 10px 24px rgba(255,170,0,.4)!important;
+#home.cabbg .cab-out{background:#fff5f5!important;color:#d6262d!important;border:1.5px solid #f3c9cb!important;box-shadow:0 4px 14px rgba(214,38,45,.10)!important;
   display:flex!important;align-items:center;justify-content:center;gap:10px;font-weight:600!important}
 #home.cabbg .cab-out svg{width:26px;height:26px}
 .sheet.cabbg::before{opacity:1;height:150px;background:url(/static/cb_tl.webp?v=11) left -2px top -2px/52% auto no-repeat,url(/static/cb_tr.webp?v=11) right -2px top -40px/26% auto no-repeat}
