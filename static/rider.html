@@ -178,7 +178,7 @@ html.uidark .drw-p{background:#1c1d22}html.uidark .drw-l button,html.uidark .drw
 .favm.sm b{width:28px;height:28px;font-size:15px;border-width:2px}
 #favc{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:3100;display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(-140%);transition:transform .25s ease}
 #favc.on{transform:none}#favc span{flex:1;min-width:0}#favc b{display:block;font-size:17px}#favc small{display:block;color:#8a8a93;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favX{border:0;background:#f1f1f3;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none;touch-action:manipulation}
+#favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favDel{border:0;background:#fff1f0;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none}#favX{border:0;background:#f1f1f3;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none;touch-action:manipulation}
 .fvic{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}.fvic button{width:52px;height:52px;border-radius:14px;border:2px solid #eee;background:#fff;font-size:22px;padding:0;display:grid;place-items:center;line-height:1}.fvic button.on{border-color:#ffc400;background:#fff6d6}
 .fvq{display:flex;gap:8px;margin-bottom:8px}.fvq button{flex:1;border:1.5px solid #f0d36b;background:#fff;border-radius:14px;padding:9px;font:inherit;font-weight:700}
 /* Кичирээк плиталар, чиптер жана эскертүү */
@@ -351,7 +351,7 @@ function favTap(f) {
   map.setView([f.lat, f.lon], Math.max(map.getZoom(), 16));
   const toA = S.mode === "idle" && !S.aSet, lbl = S.mode === "pickFrom" || toA ? "А точка кылуу" : "Б точка кылуу";
   let c = $("#favc"); if (!c) { c = document.createElement("div"); c.id = "favc"; document.body.appendChild(c); }
-  c.innerHTML = `<span><b>${f.icon} ${esc(f.title)}</b><small>${esc(f.name || "")}</small></span><button id="favGo">${lbl}</button><button id="favX" aria-label="Жабуу">✕</button>`;
+  c.innerHTML = `<span><b>${f.icon} ${esc(f.title)}</b><small>${esc(f.name || "")}</small></span><button id="favGo">${lbl}</button><button id="favDel" aria-label="Өчүрүү">🗑</button><button id="favX" aria-label="Жабуу">✕</button>`;
   c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), 7000);
   const hide = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } c.classList.remove("on"); clearTimeout(c._t); };
   ["pointerdown", "touchstart", "click"].forEach(t => $("#favX").addEventListener(t, hide, {passive:false}));
@@ -359,6 +359,11 @@ function favTap(f) {
   let y0 = null; c.ontouchstart = ev => { y0 = ev.touches[0].clientY; };
   c.ontouchmove = ev => { if (y0 !== null && y0 - ev.touches[0].clientY > 25) { y0 = null; hide(); } };   // өйдө сүрсө жабылат
   setTimeout(() => { try { map.once("dragstart", () => hide()); } catch (er) {} }, 600);                 // картаны жылдырса жабылат
+  $("#favDel").onclick = ev => { ev.stopPropagation(); c.classList.remove("on");
+    sheetBox(`<div class="lgx"><h2>${f.icon} «${esc(f.title)}» өчүрүлсүнбү?</h2><p class="muted">Картадагы белги жок болот.</p>
+      <button class="btn lg-red" id="fdYes">Ооба, өчүрүү</button><button class="btn ghost" id="bxX">Жок</button></div>`, () => {
+      $("#fdYes").onclick = async () => { const r = await api("/api/place", {kind:f.kind}); if (!r.error) PLACES = Object.assign(PLACES || {}, r);
+        closeBox(); favDraw(); toast("✓ Өчүрүлдү", 1400); }; }); };
   $("#favGo").onclick = () => { c.classList.remove("on"); setTimeout(pinTap, 350); };
 }
 function favSave(lat, lon) {
@@ -1403,10 +1408,13 @@ async function viewCabinet() {
   $("#cSafe").onclick = () => more(`<div class="lnks"><h3 style="margin:4px 0 8px">🛡 Коопсуздук</h3><a class="btn red" href="tel:112" style="display:block;text-align:center;text-decoration:none">📞 112</a>
     <p class="muted">Сапар учурунда «📤 Бөлүшүү» аркылуу жакыныңыз унааны картадан көрөт. Айдоочу номериңизди көрбөйт — чат аркылуу байланышасыз. Ар бир айдоочу текшерилген (паспорт, айдоочулук күбөлүк, унаа).</p></div>`);
   $("#cMap").onclick = () => { S.mode = prevView; viewPickDest(); toast("Картадан жерди белгилеп, атын жазыңыз — тизмеге кошулат", 3000); };
-  $("#qA").onclick = () => { more(`<div class="lnks"><h3 style="margin:4px 0 4px">📍 Даректерим</h3>${place("home", "🏠", "Үй")}${place("work", "💼", "Иш")}</div>`);
+  $("#qA").onclick = () => { more(`<div class="lnks"><h3 style="margin:4px 0 4px">📍 Даректерим</h3>${place("home", "🏠", "Үй")}${place("work", "💼", "Иш")}
+      ${(P.fav || []).map(f => `<div class="hrow"><span>${f.icon} <b>${esc(f.title)}</b> <span class="muted">· ${esc(f.name || "")}</span></span>
+        <span><button class="lnk-b" style="width:32px;height:32px;font-size:15px" data-del="${f.kind}" aria-label="Өчүрүү">✕</button></span></div>`).join("")}
+      <p class="muted" style="font-size:14px;margin-top:8px">Жаңы жер кошуу: картанын бир жерин 1 секунд басып туруңуз.</p></div>`);
     document.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => viewPickDest(b.dataset.pl));
     document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
-      if (!confirm("Өчүрөсүзбү?")) return; PLACES = await api("/api/place", {kind:b.dataset.del}); S.mode = prevView; viewCabinet(); }); };
+      if (!confirm("Өчүрөсүзбү?")) return; PLACES = await api("/api/place", {kind:b.dataset.del}); try { favDraw(); } catch (e) {} S.mode = prevView; viewCabinet(); }); };
   $("#qS").onclick = () => { more(`<div class="lnks"><h3 style="margin:4px 0 4px">⚙️ Жөндөөлөр</h3>
       <div class="row" style="justify-content:space-between"><div><b>Telegram билдирүүлөрү</b><div class="muted">${me.tg ? "Айдоочу табылганда, келгенде кабар берет" : "Telegram туташкан эмес"}</div></div>
       ${me.tg ? `<input type="checkbox" class="tg" id="nt" ${me.notify ? "checked" : ""}>` : ""}</div>
