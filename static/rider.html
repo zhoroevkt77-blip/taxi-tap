@@ -268,12 +268,14 @@ function showA(on) { aLayer.clearLayers(); if (on && S.from) L.marker(S.from, {i
 
 // ---------- геокоддоо (OpenStreetMap Nominatim) ----------
 let revSeq = 0;
+const REVC = new Map();                                   // ~12 м тор: бир эле жерге кайра сурабайбыз
 async function reverse(lat, lon) {
-  const my = ++revSeq;
+  const my = ++revSeq, ck = Math.round(lat / 0.00012) + "_" + Math.round(lon / 0.00012);
+  if (REVC.has(ck)) return REVC.get(ck);
   try {
     const x = await (await fetch(`/api/rev?lat=${lat}&lon=${lon}`)).json();
     if (my !== revSeq) return null;
-    if (x && (x.addr || x.near)) return x.addr ? (x.near ? `${x.addr} (${x.near} жанында)` : x.addr) : `${x.near} жанында`;
+    if (x && (x.addr || x.near)) { const t = x.addr ? (x.near ? `${x.addr} (${x.near} жанында)` : x.addr) : `${x.near} жанында`; if (x.addr) REVC.set(ck, t); return t; }
   } catch (e) {}
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&accept-language=ky,ru`);
@@ -303,7 +305,7 @@ map.on("moveend", () => {
   $("#pin").classList.remove("up");
   if (!pinActive()) return;
   clearTimeout(moveTimer);
-  moveTimer = setTimeout(onPinMoved, 250);
+  moveTimer = setTimeout(onPinMoved, 900);            // пин бир аз токтогондо гана дарек суралат (2ГИС сурамы үнөмдөлөт)
 });
 // Пинди же даректи басса — ошол учурдагы «белгилеймин» баскычы басылгандай болот
 function pinTap(e) {

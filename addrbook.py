@@ -678,6 +678,40 @@ def osm_house(lat, lon, radius=45):
     return None
 
 
+REV_DB_DAYS = 90
+_rev_db_ok = False
+
+
+def _rev_db_init():
+    global _rev_db_ok
+    if not _rev_db_ok:
+        core.query("CREATE TABLE IF NOT EXISTS rev_cache (k TEXT PRIMARY KEY, addr TEXT, kind TEXT, at REAL)")
+        _rev_db_ok = True
+
+
+def _rev_db_get(key):
+    """2ГИСтин жообу базада сакталат: ошол эле жерге (~12 м) кайра акы төлөнгөн сурам кетпейт."""
+    try:
+        _rev_db_init()
+        r = core.query("SELECT addr, kind, at FROM rev_cache WHERE k=?", ("%d_%d" % key,), "one")
+        if r and r["at"] > time.time() - REV_DB_DAYS * 86400:
+            dgis_state["db_hits"] = dgis_state.get("db_hits", 0) + 1
+            return (r["addr"], r["kind"])
+    except Exception as e:                         # noqa: BLE001
+        print("rev_cache get:", e, flush=True)
+    return None
+
+
+def _rev_db_put(key, dg):
+    try:
+        _rev_db_init()
+        k = "%d_%d" % key
+        core.query("DELETE FROM rev_cache WHERE k=?", (k,))
+        core.query("INSERT INTO rev_cache (k, addr, kind, at) VALUES (?, ?, ?, ?)", (k, dg[0], dg[1], time.time()))
+    except Exception as e:                         # noqa: BLE001
+        print("rev_cache put:", e, flush=True)
+
+
 def reverse(lat, lon):
     """{"addr": "Эн-Сай көчөсү 12", "near": "Стадион"} — бири же экөө тең None болушу мүмкүн.
     Үйдүн номери: 2ГИС → (номер жок болсо) OpenStreetMap'тин жакынкы номерлүү үйү → көчө гана."""
@@ -685,7 +719,11 @@ def reverse(lat, lon):
     hit = _rev_cache.get(key)
     if hit and hit[0] > time.time():
         return hit[1]
-    dg = _dgis_reverse(lat, lon)
+    dg = _rev_db_get(key)                                     # 2ГИСтен мурда алынган дарек (90 күн) — акы төлөнгөн сурамды үнөмдөйбүз
+    if dg is None:
+        dg = _dgis_reverse(lat, lon)
+        if dg:
+            _rev_db_put(key, dg)
     addr, bld = (dg[0], dg[1] == "building") if dg else (None, False)
     if not bld:
         h = osm_house(lat, lon)
