@@ -176,9 +176,9 @@ html.uidark .drw-p{background:#1c1d22}html.uidark .drw-l button,html.uidark .drw
 .favm span{margin-top:2px;background:rgba(255,255,255,.92);border-radius:8px;padding:0 6px;font:700 12.5px Inter,system-ui,sans-serif;color:#16161a;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .fvic img.emo{width:32px;height:32px;vertical-align:middle}.favm b img.emo{width:26px;height:26px;vertical-align:middle}.favm.sm b img.emo{width:18px;height:18px}#favc b img.emo{width:24px;height:24px}
 .favm.sm b{width:28px;height:28px;font-size:15px;border-width:2px}
-#favc{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:900;display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(-140%);transition:transform .25s ease}
+#favc{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:3100;display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(-140%);transition:transform .25s ease}
 #favc.on{transform:none}#favc span{flex:1;min-width:0}#favc b{display:block;font-size:17px}#favc small{display:block;color:#8a8a93;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favX{border:0;background:#f1f1f3;border-radius:50%;width:32px;height:32px;font-size:15px}
+#favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favX{border:0;background:#f1f1f3;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none;touch-action:manipulation}
 .fvic{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}.fvic button{width:46px;height:46px;border-radius:14px;border:2px solid #eee;background:#fff;font-size:22px}.fvic button.on{border-color:#ffc400;background:#fff6d6}
 .fvq{display:flex;gap:8px;margin-bottom:8px}.fvq button{flex:1;border:1.5px solid #f0d36b;background:#fff;border-radius:14px;padding:9px;font:inherit;font-weight:700}
 /* Кичирээк плиталар, чиптер жана эскертүү */
@@ -351,7 +351,12 @@ function favTap(f) {
   let c = $("#favc"); if (!c) { c = document.createElement("div"); c.id = "favc"; document.body.appendChild(c); }
   c.innerHTML = `<span><b>${f.icon} ${esc(f.title)}</b><small>${esc(f.name || "")}</small></span><button id="favGo">${lbl}</button><button id="favX" aria-label="Жабуу">✕</button>`;
   c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), 7000);
-  $("#favX").onclick = () => c.classList.remove("on");
+  const hide = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } c.classList.remove("on"); clearTimeout(c._t); };
+  ["pointerdown", "touchstart", "click"].forEach(t => $("#favX").addEventListener(t, hide, {passive:false}));
+  c.onclick = ev => { if (!ev.target.closest("#favGo")) hide(ev); };          // чиптин өзүн басса да жабылат
+  let y0 = null; c.ontouchstart = ev => { y0 = ev.touches[0].clientY; };
+  c.ontouchmove = ev => { if (y0 !== null && y0 - ev.touches[0].clientY > 25) { y0 = null; hide(); } };   // өйдө сүрсө жабылат
+  setTimeout(() => { try { map.once("dragstart", () => hide()); } catch (er) {} }, 600);                 // картаны жылдырса жабылат
   $("#favGo").onclick = () => { c.classList.remove("on"); setTimeout(pinTap, 350); };
 }
 function favSave(lat, lon) {
