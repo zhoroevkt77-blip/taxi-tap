@@ -134,6 +134,18 @@ html.uidark .cbar{background:#26262c;color:#fff}html.uidark .cbar.low{background
 .cbd{display:flex;flex-direction:column;gap:2px;margin:6px 0}.cbd .orow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
 .cbd .orow:last-child{border-bottom:0}.cbd img.oimg{width:44px;height:44px;object-fit:contain;flex:none}.cbd .ot{flex:1}.cbd .ot b{display:block;font-size:17px}.cbd .ot small{color:#8a8a93;font-size:14px}
 .cbd .gbar{height:8px;border-radius:5px;background:#eee;margin-top:6px;overflow:hidden}.cbd .gbar u{display:block;height:100%;background:#ffb703}
+/* Сүрмө: «Линияга чыгуу ›››» / «‹‹‹ Линиядан чыгуу» */
+.sld{position:relative;height:64px;border-radius:34px;background:#fff;border:2px solid #f0d36b;box-shadow:0 4px 14px rgba(0,0,0,.08);margin:12px 0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sld .sl-f{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#2fbf66,#1fa155);border-radius:34px}
+.sld .sl-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#16161a;padding-left:56px;pointer-events:none}
+.sld .sl-t i{font-style:normal;margin-left:6px;letter-spacing:-3px;color:#e0a800;animation:slA 1.4s ease-in-out infinite}
+@keyframes slA{0%,100%{opacity:.25}50%{opacity:1}}
+.sld .sl-k{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#ffd84a,#ffb300);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.22);touch-action:none;cursor:grab}
+.sld .sl-k img{width:40px;height:40px;object-fit:contain;pointer-events:none}
+.sld.on{background:linear-gradient(90deg,#2fbf66,#1fa155);border-color:#1fa155}.sld.on .sl-t{color:#fff;padding-left:0;padding-right:56px}.sld.on .sl-t i{color:#fff}
+.sld.lock{background:#f1f1f3;border-color:#ddd}.sld.lock .sl-k{background:#c9c9cf}.sld.lock .sl-t{color:#8a8a93;font-size:16px}
+.sld.nudge .sl-k{animation:slN .5s ease}@keyframes slN{40%{transform:translateX(26px)}}
+.sld.on.nudge .sl-k{animation:slN2 .5s ease}@keyframes slN2{40%{transform:translateX(-26px)}}
 </style>
 <link rel="stylesheet" href="/static/theme.css?v=178">
 <link rel="stylesheet" href="/static/dark.css?v=21">
@@ -592,13 +604,13 @@ function viewHome() {
     <input type="checkbox" class="tg" id="nt" ${D.notify ? "checked" : ""}></div>` : "";
   if (D.online) {
     render(`${outHTML()}<div class="wait"><div class="blink"${D.in_area === false ? ' style="background:var(--bad)"' : ""}></div><div><b>${D.in_area === false ? "Заказ келбейт — аймактын сыртындасыз" : "Заказ күтүлүүдө"}${D.home && D.home.on ? " · 🏠 үйгө карай" : ""}</b><div class="muted">${D.in_area === false ? "10 мүнөттүн ичинде аймакка кирбесеңиз, линиядан өзү чыгарылат" : "Экранды өчүрбөңүз — GPS иштеп турат"}</div></div></div>
-      ${stats}<div id="hot"></div>${homeHTML()}<button class="btn red" id="off">Линиядан чыгуу</button>`);
+      ${stats}<div id="hot"></div>${homeHTML()}${slideHTML(true)}`);
     bindHome();
-    $("#off").onclick = goOffline;
+    bindSlide($("#sld"), true, goOffline);
   } else {
     render(`<h2>Салам, ${esc(D.name || "айдоочу")}!</h2><p class="muted">${esc(carText(D.car_color, D.car_model))}, ${esc(D.car_plate)}</p>
       ${low ? `<p class="err">Баланс жетишсиз — заказдар келбейт.</p>` : ""}${outHTML()}
-      ${D.in_area === false && !D.area_free ? `<button class="btn go off" id="on" disabled>Аймакка киргенде линияга чыга аласыз</button>` : `<button class="btn go" id="on">Линияга чыгуу</button>`}${D.park ? `<p class="muted" style="font-size:13px;text-align:center;margin:4px 0 0">🏢 Парк сиздин линиядагы жайгашууңузду көрөт</p>` : ""}
+      ${D.in_area === false && !D.area_free ? `<button class="btn go off" id="on" disabled>Аймакка киргенде линияга чыга аласыз</button>` : slideHTML(false, low)}${D.park ? `<p class="muted" style="font-size:13px;text-align:center;margin:4px 0 0">🏢 Парк сиздин линиядагы жайгашууңузду көрөт</p>` : ""}
       <div class="err" id="er"></div><div id="hot"></div>${stats}${topup}
       ${D.photo && D.photo.need ? photoCard() : ""}${homeHTML()}${sw}
       ${installHTML()}`);
@@ -606,7 +618,7 @@ function viewHome() {
     $("#top") && ($("#top").onclick = viewTopup);
     $("#nt") && ($("#nt").onchange = () => api("/api/notify", {on:$("#nt").checked}));
     $("#out") && ($("#out").onclick = confirmOut);
-    $("#on").onclick = () => goOnline($("#on"));
+    $("#sld") ? bindSlide($("#sld"), false, () => goOnline(null), low ? viewTopup : null) : null;
     $("#phCard") && ($("#phCard").onclick = viewPhotos);
     bindHome();
   }
@@ -1241,6 +1253,38 @@ function swipe(track, knob, done) {
 }
 
 // ---------- Линия: чыгуу / токтотуу (баракта да, өйдөкү тилкеде да) ----------
+// ---------- Сүрмө баскыч (линияга чыгуу / чыгуу) ----------
+function slideHTML(on, lock) {
+  return `<div class="sld${on ? " on" : ""}${lock ? " lock" : ""}" id="sld" role="button" aria-label="${on ? "Линиядан чыгуу" : "Линияга чыгуу"}">
+    <span class="sl-f"></span><span class="sl-t">${lock ? "Адегенде балансты толуктаңыз" : on ? "<i>‹‹‹</i>&nbsp;Линиядан чыгуу" : "Линияга чыгуу<i>›››</i>"}</span>
+    <b class="sl-k"><img src="/static/${on ? "n_go_on.webp?v=1" : "n_go.webp?v=24"}" alt=""></b></div>`;
+}
+function bindSlide(el, on, done, lockTap) {
+  if (!el) return;
+  const k = el.querySelector(".sl-k"), f = el.querySelector(".sl-f"), t = el.querySelector(".sl-t");
+  const max = () => el.clientWidth - k.offsetWidth - 8;
+  const place = x => { k.style.transform = `translateX(${x}px)`; f.style.width = (on || x < 2 ? 0 : x + k.offsetWidth / 2 + 4) + "px";
+    t.style.opacity = String(Math.max(0, 1 - (on ? (max() - x) : x) / (max() * .6))); };
+  const home = () => { k.style.transition = "transform .25s ease"; place(on ? max() : 0); setTimeout(() => k.style.transition = "", 260); };
+  requestAnimationFrame(home);
+  const nudge = () => { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); toast(on ? "← Солго сүрүңүз" : "Сүрүңүз →", 1300); };
+  if (el.classList.contains("lock")) { el.onclick = () => lockTap ? lockTap() : nudge(); return; }
+  let x0 = null, moved = false, start = 0;
+  k.addEventListener("pointerdown", e => { x0 = e.clientX; start = on ? max() : 0; moved = false; k.setPointerCapture(e.pointerId); });
+  k.addEventListener("pointermove", e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true;
+    place(Math.max(0, Math.min(max(), start + dx))); });
+  const up = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    const x = Math.max(0, Math.min(max(), start + dx)), ok = on ? x < max() * .2 : x > max() * .8;
+    if (!moved) { home(); return nudge(); }
+    if (!ok) return home();
+    try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (er) {}
+    k.style.transition = "transform .15s ease"; place(on ? 0 : max());
+    if (!on) { el.classList.add("on"); t.style.opacity = "1"; t.innerHTML = "✓ Линиядасыз"; t.style.paddingLeft = "0"; }
+    else { el.classList.remove("on"); t.style.opacity = "1"; t.textContent = "Линиядан чыктыңыз"; t.style.color = "#16161a"; }
+    setTimeout(done, 250); };
+  k.addEventListener("pointerup", up); k.addEventListener("pointercancel", () => { x0 = null; home(); });
+  el.addEventListener("click", e => { if (e.target === el || e.target === t) nudge(); });
+}
 async function goOnline(btn) {
   beep(); say("");                              // үн браузерде ушул басуу менен ачылат
   if (btn) btn.disabled = true;
