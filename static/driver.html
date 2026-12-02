@@ -42,7 +42,7 @@ input.f{width:100%;font-size:18px;padding:14px;border-radius:14px;border:1px sol
 .ohead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ocls{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:15px;background:#fff3c4;color:#6b4e00}.ocls.comfort{background:#e7efff;color:#1d4fb8}.ocls.minivan{background:#efe7ff;color:#5b2bb8}.ocls.delivery{background:#e6f6ec;color:#1f7a45}
 .accbig .osurge{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:2;background:#16161a;color:#ffd31a;border-radius:999px;padding:4px 10px;font-size:17px}
 .hbr{font-size:14px;color:#6b6b75;margin-top:2px}.hbr s{text-decoration:none;color:#b3261e}.hbr u{text-decoration:none;color:#1f7a45}.hbr b{color:#1f7a45}
-.ftab{background:#fff;border:1.5px solid #ffe08a;border-radius:18px;padding:6px 14px 10px;margin:10px 0}.fr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #eee;font-size:16.5px}.fr em{font-style:normal;font-size:13px;font-weight:700;background:#f3f3f6;border-radius:999px;padding:1px 7px;margin-left:4px}.fr b{font-variant-numeric:tabular-nums}.fr.fsum b{font-size:18px}.fr.net{border:0;margin-top:4px;background:#e8f7ee;border-radius:12px;padding:11px 10px}.fr.net b{color:#1f7a45;font-size:20px}.fsub{font-size:14px;color:#7a7a85;margin-top:6px}
+.fr span .fic{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin:-4px 6px 0 0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}.ftab{background:#fff;border:1.5px solid #ffe08a;border-radius:18px;padding:6px 14px 10px;margin:10px 0}.fr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #eee;font-size:16.5px}.fr em{font-style:normal;font-size:13px;font-weight:700;background:#f3f3f6;border-radius:999px;padding:1px 7px;margin-left:4px}.fr b{font-variant-numeric:tabular-nums}.fr.fsum b{font-size:18px}.fr.net{border:0;margin-top:4px;background:#e8f7ee;border-radius:12px;padding:11px 10px}.fr.net b{color:#1f7a45;font-size:20px}.fsub{font-size:14px;color:#7a7a85;margin-top:6px}
 #earn,#heatBtn,#peerBtn{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;touch-action:pan-y}
 #earn.tucked,#heatBtn.tucked,#peerBtn.tucked,body.ridetuck #earn,body.ridetuck #heatBtn,body.ridetuck #peerBtn{transform:none!important;padding:9px 18px 9px 10px!important;margin-right:-16px!important;border-radius:16px 0 0 16px!important;min-width:0!important;width:auto!important;height:auto!important;box-shadow:-3px 4px 14px rgba(20,20,30,.18)!important;background:#fff!important;color:#16161a!important;border:0!important;font-size:0!important}
 #earn.tucked>*,#heatBtn.tucked>*,#peerBtn.tucked>*,body.ridetuck #earn>*,body.ridetuck #heatBtn>*,body.ridetuck #peerBtn>*{display:none!important}
@@ -734,10 +734,11 @@ function earnSum() {
 }
 function finTable(x) {               // жалпы иштеген → комиссия, салык, камсыздандыруу → таза киреше
   const P = (D.finance || {}).pct || {fee:10, tax:1, ins:1}, n = v => (+v || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+  const I = k => `<img class="fic" src="/static/${k}.webp?v=1" alt="">`;
   const g = x.gross || 0, row = (ic, t, p, v, c) => `<div class="fr ${c || ""}"><span>${ic} ${t}${p != null ? ` <em>${p}%</em>` : ""}</span><b>${v}</b></div>`;
-  return `<div class="ftab">${row("💵", "Жалпы иштеген", null, n(g) + " с", "fsum")}
-    ${row("➖", "Комиссия", P.fee, "−" + n(x.fee) + " с")}${row("🏛", "Киреше салыгы", P.tax, "−" + n(x.tax) + " с")}${row("🛡", "Камсыздандыруу төгүмү", P.ins, "−" + n(x.ins) + " с")}
-    ${x.bonus ? row("🎁", "Бонус", null, "+" + n(x.bonus) + " с") : ""}${row("👛", "Таза киреше", null, n(x.clean ?? x.net) + " с", "net")}
+  return `<div class="ftab">${row(I("f_gross"), "Жалпы иштеген", null, n(g) + " с", "fsum")}
+    ${row(I("f_fee"), "Комиссия", P.fee, "−" + n(x.fee) + " с")}${row(I("f_tax"), "Киреше салыгы", P.tax, "−" + n(x.tax) + " с")}${row(I("f_ins"), "Камсыздандыруу төгүмү", P.ins, "−" + n(x.ins) + " с")}
+    ${x.bonus ? row(`<img class="fic" src="/static/c_gift.webp?v=24" alt="">`, "Бонус", null, "+" + n(x.bonus) + " с") : ""}${row(I("f_net"), "Таза киреше", null, n(x.clean ?? x.net) + " с", "net")}
     <div class="fsub">${x.rides} сапар · орточо ${x.rides ? n(Math.round(g / x.rides)) : 0} с · салык жана камсыздандыруу эсептелип турат</div></div>`;
 }
 function avShrinkD(file) {
