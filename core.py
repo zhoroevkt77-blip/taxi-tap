@@ -2967,12 +2967,17 @@ def admin_drivers():
                  "ORDER BY d.status='pending' DESC, d.rides_done DESC", (), "all")
 
 
-def admin_rides(limit=60):
+def admin_rides(limit=60, t0=None, t1=None):
+    """Админдин сапарлар тизмеси. t0/t1 берилсе — ошол убакыт аралыгы (күн тандоо)."""
+    where, args = "", []
+    if t0 is not None and t1 is not None:
+        where, args = "WHERE r.created_at>=? AND r.created_at<? ", [t0, t1]
     rows = query("SELECT r.id, r.status, r.city, r.price, r.dist_km, r.created_at, r.cancel_by, "
-                 "r.driver, p.name AS p_name, p.phone AS p_phone, du.name AS d_name "
+                 "r.driver, p.name AS p_name, p.phone AS p_phone, du.name AS d_name, "
+                 "(SELECT -SUM(amount) FROM balance_tx t WHERE t.ride_id=r.id AND t.kind='commission') AS fee "
                  "FROM rides r LEFT JOIN users p ON p.uid=r.passenger "
-                 "LEFT JOIN users du ON du.uid=r.driver ORDER BY r.id DESC LIMIT ?",
-                 (limit,), "all")
+                 "LEFT JOIN users du ON du.uid=r.driver " + where + "ORDER BY r.id DESC LIMIT ?",
+                 tuple(args + [limit]), "all")
     for r in rows:
         r["d_away"] = away_min(r["driver"]) if r["driver"] and r["status"] in ("accepted", "arrived", "in_trip") else 0
     return rows

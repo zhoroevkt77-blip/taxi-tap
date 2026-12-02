@@ -85,6 +85,10 @@ td input.f{padding:7px 8px;max-width:90px;min-width:58px}
 .dgl{display:block;margin-top:6px;font-size:15px}.dgl.ok{color:#1a7a40;font-weight:600}.dgl summary{cursor:pointer;list-style:none;font-weight:600}
 .dgl summary::-webkit-details-marker{display:none}.dgl summary b{display:inline!important;margin:0!important}.dgl summary{display:block}.dgl .r{color:#c22}.dgl .o{color:#b26a00}.dgi{padding:3px 0 0 4px;font-size:15px}.dgi.bad{color:#b42318}
 .dsdr{width:30px;height:30px;border-radius:50%;background:#1f9d55;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff}.dsdr.b{background:#f5b800}.dsdrv{margin-top:10px;font-size:16px}body.dispm nav{justify-content:space-between}.xdr{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:8px;border:1px solid #eee;border-radius:12px}.xdr img{width:84px;height:56px;object-fit:cover;border-radius:8px}.xdr .btn{padding:6px 10px;font-size:14px;margin-top:4px}.dlink{margin:0 14px 10px;padding:12px;border-radius:14px;background:#fffbea;border:1.5px solid #ffe08a;display:flex;flex-direction:column;gap:6px}.dlink span{font-size:14px;color:#6b6b75}.dlink b{word-break:break-all}.dlink div{display:flex;gap:8px}.dlink .btn{flex:1}.dxb{display:flex;flex-direction:column;gap:6px}.dxb a.btn{text-decoration:none;text-align:center}
+.rflt{padding:12px}.rchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.rc{flex:none;border:1.5px solid #f0d36b;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;white-space:nowrap}
+.rc.on{background:linear-gradient(180deg,#ffd84a,#ffc400);border-color:#ffc400}.rpick{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rpick label{display:flex;flex-direction:column;font-size:14px;color:#666;gap:3px}
+.rpick input{font:inherit;padding:8px;border:1.5px solid #ddd;border-radius:12px}.rsel{display:flex;gap:8px;margin-top:10px}.rsel select{flex:1;font:inherit;padding:9px;border:1.5px solid #ddd;border-radius:12px;background:#fff}
+.rsum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.rsum div{background:#fffaf0;border:1px solid #ffe8a3;border-radius:12px;padding:8px 4px;text-align:center}.rsum b{display:block;font-size:16.5px}.rsum small{color:#888;font-size:12.5px}
 </style>
 <link rel="stylesheet" href="/static/theme.css?v=178">
 </head>
@@ -404,13 +408,45 @@ function viewTopups() {
 }
 
 // ---------- сапарлар ----------
+let RF = {p:"today", city:"", st:"", d0:"", d1:""};
+const KYDAY = ["Жекшемби", "Дүйшөмбү", "Шейшемби", "Шаршемби", "Бейшемби", "Жума", "Ишемби"];
+const KYMON = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+function ridesRange() {
+  const d = new Date(); d.setHours(0, 0, 0, 0); const day = 86400000, t = d.getTime();
+  if (RF.p === "today") return [t, t + day];
+  if (RF.p === "yest") return [t - day, t];
+  if (RF.p === "week") { const w = (d.getDay() + 6) % 7; return [t - w * day, t + day]; }
+  if (RF.p === "month") return [new Date(d.getFullYear(), d.getMonth(), 1).getTime(), t + day];
+  if (RF.p === "pick" && RF.d0) { const a = new Date(RF.d0 + "T00:00").getTime(), b = new Date((RF.d1 || RF.d0) + "T00:00").getTime() + day; return [Math.min(a, b), Math.max(a, b)]; }
+  return null;
+}
 async function viewRides() {
-  const {rides} = await api("/api/a/rides");
-  $("#main").innerHTML = `<div class="panel"><h3>Акыркы сапарлар</h3><div class="scroll"><table>
-    <tr><th>№</th><th>Убакыт</th><th>Шаар</th><th>Жүргүнчү</th><th>Айдоочу</th><th>Баа</th><th>Абалы</th></tr>
-    ${rides.map(r => `<tr><td>${r.id}</td><td>${when(r.created_at)}</td><td>${esc(r.city)}</td><td>${esc(r.p_name)}<div class="muted">${esc(r.p_phone)}</div></td>
-      <td>${esc(r.d_name || "—")}${r.d_away ? `<div style="color:var(--bad)">📵 ${r.d_away} мүн тиркемеде жок</div>` : ""}</td><td>${r.price ? r.price + " с" : "тариф"}</td><td>${tag(r.status)}${r.status === "cancelled" ? `<div class="muted">${r.cancel_by === "system" ? "айдоочу табылган жок" : r.cancel_by === "admin" ? "админ" : r.cancel_by === r.driver ? "айдоочу" : "жүргүнчү"}</div>` : ""}</td></tr>`).join("")}
-    </table>${rides.length ? "" : `<div class="empty">Сапар жок.</div>`}</div></div>`;
+  const rg = ridesRange();
+  const {rides} = await api("/api/a/rides" + (rg ? `?t0=${rg[0] / 1000}&t1=${rg[1] / 1000}` : ""));
+  const cities = [...new Set(rides.map(r => r.city).filter(Boolean))];
+  rides.sort((x, y) => y.created_at - x.created_at);
+  const list = rides.filter(r => (!RF.city || r.city === RF.city) && (!RF.st || (RF.st === "act" ? !["completed", "cancelled"].includes(r.status) : r.status === RF.st)));
+  const done = list.filter(r => r.status === "completed"), canc = list.filter(r => r.status === "cancelled");
+  const sum = done.reduce((a, r) => a + (+r.price || 0), 0), fee = done.reduce((a, r) => a + (+r.fee || 0), 0);
+  const n = v => Math.round(v).toLocaleString("ru-RU");
+  const P = [["today", "Бүгүн"], ["yest", "Кечээ"], ["week", "Ушул жума"], ["month", "Ушул ай"], ["all", "Баары"]];
+  const groups = {}; list.forEach(r => { const d = new Date(r.created_at * 1000); const k = d.toDateString(); (groups[k] = groups[k] || {d, rs:[]}).rs.push(r); });
+  const row = r => `<tr><td>${r.id}</td><td>${new Date(r.created_at * 1000).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"})}</td><td>${esc(r.city)}</td><td>${esc(r.p_name)}<div class="muted">${esc(r.p_phone)}</div></td>
+      <td>${esc(r.d_name || "—")}${r.d_away ? `<div style="color:var(--bad)">📵 ${r.d_away} мүн тиркемеде жок</div>` : ""}</td><td>${r.price ? r.price + " с" : "тариф"}</td><td>${tag(r.status)}${r.status === "cancelled" ? `<div class="muted">${r.cancel_by === "system" ? "айдоочу табылган жок" : r.cancel_by === "admin" ? "админ" : r.cancel_by === r.driver ? "айдоочу" : "жүргүнчү"}</div>` : ""}</td></tr>`;
+  $("#main").innerHTML = `<div class="panel rflt"><div class="rchips">${P.map(([k, t]) => `<button class="rc${RF.p === k ? " on" : ""}" data-rp="${k}">${t}</button>`).join("")}
+      <button class="rc${RF.p === "pick" ? " on" : ""}" id="rPick">📅 ${RF.p === "pick" && RF.d0 ? RF.d0.slice(8) + "." + RF.d0.slice(5, 7) + (RF.d1 && RF.d1 !== RF.d0 ? " – " + RF.d1.slice(8) + "." + RF.d1.slice(5, 7) : "") : "Күн тандоо"}</button></div>
+    <div class="rpick${RF.p === "pick" ? "" : " hide"}" id="rPk"><label>Кайсы күндөн <input type="date" id="rD0" value="${RF.d0}"></label><label>Кайсы күнгө чейин <input type="date" id="rD1" value="${RF.d1}"></label><button class="btn gold" id="rGo">Көрсөтүү</button></div>
+    <div class="rsel"><select id="rCity"><option value="">Бардык шаарлар</option>${cities.map(c => `<option${RF.city === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+      <select id="rSt"><option value="">Бардык абалдар</option>${[["completed", "✅ Бүттү"], ["cancelled", "✕ Жокко чыкты"], ["act", "🚕 Азыр жүрүп жатат"], ["searching", "⏳ Изделүүдө"]].map(([k, t]) => `<option value="${k}"${RF.st === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+    <div class="rsum"><div><b>${list.length}</b><small>сапар</small></div><div><b style="color:var(--ok)">${done.length}</b><small>бүттү</small></div><div><b style="color:var(--bad)">${canc.length}</b><small>жокко чыкты</small></div><div><b>${n(sum)} с</b><small>жалпы</small></div><div><b>${n(fee)} с</b><small>комиссия</small></div></div></div>
+    ${Object.values(groups).map(g => { const dn = g.rs.filter(r => r.status === "completed"); return `<div class="panel"><h3>${KYDAY[g.d.getDay()]}, ${g.d.getDate()}-${KYMON[g.d.getMonth()]}<span class="muted" style="font-weight:600"> · ${g.rs.length} сапар · ${n(dn.reduce((a, r) => a + (+r.price || 0), 0))} с</span></h3>
+      <div class="scroll"><table><tr><th>№</th><th>Саат</th><th>Шаар</th><th>Жүргүнчү</th><th>Айдоочу</th><th>Баа</th><th>Абалы</th></tr>${g.rs.map(row).join("")}</table></div></div>`; }).join("")}
+    ${list.length ? "" : `<div class="panel"><div class="empty">Бул мезгилде сапар жок.</div></div>`}`;
+  $("#main").querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { RF.p = b.dataset.rp; viewRides(); });
+  $("#rPick").onclick = () => { $("#rPk").classList.toggle("hide"); if (!RF.d0) { const t = new Date().toISOString().slice(0, 10); $("#rD0").value = t; $("#rD1").value = t; } };
+  $("#rGo").onclick = () => { RF.d0 = $("#rD0").value; RF.d1 = $("#rD1").value || RF.d0; if (!RF.d0) return; RF.p = "pick"; viewRides(); };
+  $("#rCity").onchange = e => { RF.city = e.target.value; viewRides(); };
+  $("#rSt").onchange = e => { RF.st = e.target.value; viewRides(); };
 }
 
 // ---------- тарифтер ----------

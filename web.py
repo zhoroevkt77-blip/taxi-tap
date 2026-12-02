@@ -1067,6 +1067,9 @@ class H(BaseHTTPRequestHandler):
                 d.pop("diag_dev", None); d.pop("tg_uid", None)
             return self._json({"drivers": rows})
         if action == "rides":
+            t0, t1 = _num((q.get("t0") or [None])[0]), _num((q.get("t1") or [None])[0])
+            if t0 is not None and t1 is not None and t1 > t0:
+                return self._json({"rides": core.admin_rides(2000, t0, t1)})
             return self._json({"rides": core.admin_rides()})
         if action == "lost":
             return self._json({"lost": core.lost_orders(int((q.get("days") or ["7"])[0]))})
