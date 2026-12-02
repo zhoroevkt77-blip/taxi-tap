@@ -779,7 +779,7 @@ function viewCabinet(part) {
     <div class="sw">${yi("volume")}<div style="flex:1"><b>Заказды үн менен айтуу</b><div class="muted">«Жаңы заказ, 80 сом, 1,2 километр»</div></div>
       <input type="checkbox" id="vc" ${voiceOn() ? "checked" : ""} style="width:24px;height:24px"></div>
     <div class="vpick" id="vPick">${vpickHTML()}</div>
-    <div class="sw">${yi("nav")}<div style="flex:1"><b>Навигатор</b><div class="muted">${esc((NAVS[navPref()] || {t:"Тандала элек"}).t)}</div></div>
+    <div class="sw">${yi("nav")}<div style="flex:1"><b>Навигатор</b><div class="muted" id="navNow">${esc((NAVS[navPref()] || {t:"Тандала элек"}).t)}</div></div>
       <button class="btn ghost" id="navCh" style="width:auto;margin:0;padding:10px 14px;font-size:16px">Өзгөртүү</button></div>
     <button class="btn ghost ib2" id="addAddr">${yi("pin", "s")}Дарек кошуу</button>
     <p class="muted" style="margin-top:-2px">Жергиликтүү жерлердин аттарын (той-кана, дүкөн, көчө) кошуңуз — жүргүнчүлөр дарек жазганда табылат.</p>
@@ -1313,8 +1313,9 @@ function openNav(p, choose, via) {
     <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="navRem" checked style="width:20px;height:20px"> Эстеп калсын (кабинеттен өзгөртсө болот)</label>
     <button class="btn ghost" id="ovlX">Жабуу</button>`);
   document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
-    const k = b.dataset.nav; try { if ($("#navRem").checked) localStorage.setItem("nav", k); } catch (e) {}
-    closeOverlay(); if (p) { extNav = Date.now(); location.href = NAVS[k].u(p, via); }
+    const k = b.dataset.nav; try { if (!p || $("#navRem").checked) localStorage.setItem("nav", k); } catch (e) {}   // кабинеттен тандаса — дайыма сакталат
+    const nn = $("#navNow"); if (nn) nn.textContent = NAVS[k].t;        // кабинетте дароо жаңырсын
+    closeOverlay(); if (p) { extNav = Date.now(); location.href = NAVS[k].u(p, via); } else toast("✓ Навигатор: " + NAVS[k].t, 1500);
   });
 }
 function overlay(html) { $("#ovlc").innerHTML = html; $("#ovl").classList.remove("hide"); const x = $("#ovlX"); if (x) x.onclick = closeOverlay; }
