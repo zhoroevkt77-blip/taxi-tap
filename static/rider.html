@@ -171,6 +171,16 @@ html.uidark .drw-p{background:#1c1d22}html.uidark .drw-l button,html.uidark .drw
 #chipHint{display:none;font-style:normal;font-size:12.5px;font-weight:600;color:#8a8a93;margin-top:1px}body.pinhint #chipHint{display:block}
 .pin.tap .head,.pin.tap .chip{animation:pinTap .35s ease}
 @keyframes pinTap{40%{transform:scale(.88)}80%{transform:scale(1.06)}}
+/* Сакталган жерлердин белгилери */
+.favm{display:flex;flex-direction:column;align-items:center;transform:translateY(-6px)}.favm b{width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid #ffc61a;display:grid;place-items:center;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.favm span{margin-top:2px;background:rgba(255,255,255,.92);border-radius:8px;padding:0 6px;font:700 12.5px Inter,system-ui,sans-serif;color:#16161a;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.fvic img.emo{width:32px;height:32px;vertical-align:middle}.favm b img.emo{width:26px;height:26px;vertical-align:middle}.favm.sm b img.emo{width:18px;height:18px}#favc b img.emo{width:24px;height:24px}
+.favm.sm b{width:28px;height:28px;font-size:15px;border-width:2px}
+#favc{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:900;display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(-140%);transition:transform .25s ease}
+#favc.on{transform:none}#favc span{flex:1;min-width:0}#favc b{display:block;font-size:17px}#favc small{display:block;color:#8a8a93;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favX{border:0;background:#f1f1f3;border-radius:50%;width:32px;height:32px;font-size:15px}
+.fvic{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}.fvic button{width:46px;height:46px;border-radius:14px;border:2px solid #eee;background:#fff;font-size:22px}.fvic button.on{border-color:#ffc400;background:#fff6d6}
+.fvq{display:flex;gap:8px;margin-bottom:8px}.fvq button{flex:1;border:1.5px solid #f0d36b;background:#fff;border-radius:14px;padding:9px;font:inherit;font-weight:700}
 /* Кичирээк плиталар, чиптер жана эскертүү */
 .sx-cards{gap:8px!important;margin-top:10px!important}.sx-cd{height:96px!important;padding:11px 12px!important;border-radius:18px!important}
 .sx-cards .sx-cd:nth-child(3){height:72px!important}.sx-cd b{font-size:16.5px!important}.sx-cd small{font-size:13.5px!important}
@@ -317,6 +327,52 @@ $("#chip").addEventListener("click", pinTap); $("#pinHead").addEventListener("cl
 // Кеңеш: алгачкы 3 жолу «Тандоо үчүн басыңыз»
 try { if ((+localStorage.pinTapN || 0) < 3) document.body.classList.add("pinhint"); } catch (er) {}
 const pinActive = () => S.mode === "idle" || S.mode === "pickDest" || S.mode === "pickFrom";
+// ---------- Сакталган жерлер картада (🏠 Үй, 💼 Иш, ⭐ өз жерлери) ----------
+const favLayer = L.layerGroup().addTo(map);
+const FAV_IC = ["⭐", "❤️", "👵", "🛒", "🏥", "🏫", "🕌", "🏋️", "☕", "🚉"];
+function favList() {
+  const P = PLACES && !PLACES.error ? PLACES : {};
+  return [P.home && Object.assign({kind:"home", icon:"🏠", title:"Үй"}, P.home), P.work && Object.assign({kind:"work", icon:"💼", title:"Иш"}, P.work)]
+    .concat(P.fav || []).filter(Boolean);
+}
+function favDraw() {
+  favLayer.clearLayers();
+  if (!pinActive() && S.mode !== "stepA" && S.mode !== "stepB") return;
+  const z = map.getZoom ? map.getZoom() : 15;
+  favList().forEach(f => {
+    const m = L.marker([f.lat, f.lon], {zIndexOffset:400, icon:L.divIcon({className:"", iconSize:[44, 44], iconAnchor:[22, 22],
+      html:`<div class="favm${z < 14 ? " sm" : ""}"><b>${f.icon}</b>${z >= 14 ? `<span>${esc(f.title)}</span>` : ""}</div>`})}).addTo(favLayer);
+    m.on("click", () => favTap(f));
+  });
+}
+function favTap(f) {
+  map.setView([f.lat, f.lon], Math.max(map.getZoom(), 16));
+  const toA = S.mode === "idle" && !S.aSet, lbl = S.mode === "pickFrom" || toA ? "А точка кылуу" : "Б точка кылуу";
+  let c = $("#favc"); if (!c) { c = document.createElement("div"); c.id = "favc"; document.body.appendChild(c); }
+  c.innerHTML = `<span><b>${f.icon} ${esc(f.title)}</b><small>${esc(f.name || "")}</small></span><button id="favGo">${lbl}</button><button id="favX" aria-label="Жабуу">✕</button>`;
+  c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), 7000);
+  $("#favX").onclick = () => c.classList.remove("on");
+  $("#favGo").onclick = () => { c.classList.remove("on"); setTimeout(pinTap, 350); };
+}
+function favSave(lat, lon) {
+  let icon = "⭐";
+  sheetBox(`<div class="lgx"><h2>⭐ Бул жерди сактоо</h2><p class="muted" id="fvAddr">Дарек аныкталууда…</p>
+      <input class="f" id="fvT" maxlength="24" placeholder="Аты: мис. Апамдыкы, Базар" style="width:100%;margin:6px 0 10px">
+      <div class="fvic">${FAV_IC.map((e, i) => `<button data-fi="${e}"${i ? "" : ' class="on"'}>${e}</button>`).join("")}</div>
+      <div class="fvq"><button data-fk="home">🏠 Үй</button><button data-fk="work">💼 Иш</button></div>
+      <button class="btn main" id="fvOk">Сактоо</button><button class="btn ghost" id="bxX">Жокко чыгаруу</button></div>`, async () => {
+    let addr = ""; try { addr = await reverse(lat, lon); } catch (e) {} $("#fvAddr").textContent = addr || "Картадагы чекит";
+    document.querySelectorAll("[data-fi]").forEach(b => b.onclick = () => { icon = b.dataset.fi; document.querySelectorAll("[data-fi]").forEach(x => x.classList.toggle("on", x === b)); });
+    const save = async kind => { const r = await api("/api/place", {kind, p:[lat, lon], name:addr, title:$("#fvT").value.trim(), icon});
+      if (r.error) return toast(kind === "new" ? "10дон ашык жер сактоого болбойт" : "Сакталган жок", 2000);
+      PLACES = Object.assign(PLACES || {}, r); closeBox(); favDraw(); toast("✓ Сакталды — картада белги пайда болду", 1800); };
+    document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => save(b.dataset.fk));
+    $("#fvOk").onclick = () => { if (!$("#fvT").value.trim()) { $("#fvT").focus(); return toast("Атын жазыңыз", 1200); } save("new"); };
+  });
+}
+// Картаны 1 сек. басып турса — «Бул жерди сактоо»
+map.on("contextmenu", e => { if (pinActive() || S.mode === "stepB") favSave(e.latlng.lat, e.latlng.lng); });
+map.on("zoomend", favDraw);
 // Картаны басса — пин ошол жерге барат (жылдырбай эле тандаса болот)
 map.on("click", e => {
   if (S.mode === "search") return;
@@ -346,7 +402,7 @@ async function loadNear() {
   if ($("#nearMsg")) $("#nearMsg").textContent = S.nearMsg;
   if ($("#taxiEta")) $("#taxiEta").textContent = homeEta();
 }
-function setPin(kind) {
+function setPin(kind) { setTimeout(() => { try { favDraw(); } catch (e) {} }, 0);
   const show = kind !== null;
   // Пин режиминде карта өйдө жылат — пин (жана картанын борбору) экрандын өйдөрөөк жеринде турат
   if (document.body.classList.contains("pinup") !== show) {
@@ -723,7 +779,7 @@ document.querySelectorAll("#bnav a").forEach(a => a.onclick = async () => {
 // ---------- сакталган даректер ----------
 let PLACES = null;
 async function loadPlaces(force) {
-  if (!PLACES || force) PLACES = await api("/api/places");
+  if (!PLACES || force) PLACES = await api("/api/places"); try { favDraw(); } catch (e) {}
   const box = $("#places"); if (!box || PLACES.error) return;
   const P = PLACES, btn = (k, t) => `<button data-k="${k}">${t}</button>`;
   box.innerHTML = btn("home", P.home ? "🏠 Үй" : "🏠 Үйдү кошуу") + btn("work", P.work ? "💼 Иш" : "💼 Ишти кошуу")
@@ -1450,6 +1506,6 @@ boot();
 </script>
 <script src="/static/upd.js?v=1"></script>
 <script>document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("tg")) try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} });</script>
-<script src="/static/emo.js?v=1"></script>
+<script src="/static/emo.js?v=2"></script>
 </body>
 </html>

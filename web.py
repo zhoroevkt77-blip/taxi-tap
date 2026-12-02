@@ -784,7 +784,8 @@ class H(BaseHTTPRequestHandler):
             return self._json({"ok": True, "avatar": ("/av/" + name) if name else None})
         if path == "/api/place":
             p = _point(b.get("p")) if b.get("p") else None
-            ok = core.set_place(uid, b.get("kind"), *(p or (None, None)), name=_txt(b.get("name"), 80))
+            ok = core.set_place(uid, b.get("kind"), *(p or (None, None)), name=_txt(b.get("name"), 80),
+                                title=_txt(b.get("title"), 24), icon=str(b.get("icon") or "")[:8])
             return self._json(core.get_places(uid) if ok else {"error": "bad"}, 200 if ok else 400)
         if path == "/api/addr_suggest":
             p = _point(b.get("p"))

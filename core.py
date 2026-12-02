@@ -2287,21 +2287,40 @@ def get_places(uid):
         recent.append({"name": r["d_addr"], "lat": r["d_lat"], "lon": r["d_lon"]})
         if len(recent) >= 4:
             break
-    return {"home": saved.get("home"), "work": saved.get("work"), "recent": recent}
+    fav = [dict(v, kind=k) for k, v in saved.items() if k.startswith("f") and isinstance(v, dict)]
+    return {"home": saved.get("home"), "work": saved.get("work"), "fav": fav, "recent": recent}
 
 
-def set_place(uid, kind, lat=None, lon=None, name=""):
-    if kind not in ("home", "work"):
+PLACE_ICONS = ("⭐", "❤️", "👵", "🛒", "🏥", "🏫", "🕌", "🏋️", "☕", "🚉")
+MAX_FAV = 10
+
+
+def set_place(uid, kind, lat=None, lon=None, name="", title="", icon=""):
+    """home / work / f1…fN (жүргүнчүнүн өз сактаган жерлери: аты + иконкасы)."""
+    if kind == "new":
+        kind = None
+    elif kind not in ("home", "work") and not (isinstance(kind, str) and re.fullmatch(r"f\d{1,3}", kind)):
         return False
     u = get_user(uid) or {}
     try:
         saved = json.loads(u.get("places") or "{}")
     except ValueError:
         saved = {}
+    if kind is None:
+        if lat is None or sum(1 for k in saved if k.startswith("f")) >= MAX_FAV:
+            return False
+        n = 1
+        while "f%d" % n in saved:
+            n += 1
+        kind = "f%d" % n
     if lat is None:
         saved.pop(kind, None)
     else:
-        saved[kind] = {"lat": lat, "lon": lon, "name": (name or "")[:80]}
+        v = {"lat": lat, "lon": lon, "name": (name or "")[:80]}
+        if kind.startswith("f"):
+            v["title"] = (title or "Сакталган жер")[:24]
+            v["icon"] = icon if icon in PLACE_ICONS else "⭐"
+        saved[kind] = v
     set_user(uid, places=json.dumps(saved, ensure_ascii=False))
     return True
 
