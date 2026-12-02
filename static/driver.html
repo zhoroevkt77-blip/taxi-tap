@@ -124,6 +124,16 @@ body.onl .navme i{background:rgba(255,190,0,.42);box-shadow:0 0 18px 6px rgba(25
 @keyframes navBreath{0%,100%{transform:scale(.85);opacity:.55}50%{transform:scale(1.35);opacity:1}}
 body.onl.gpsweak .navme i{background:rgba(255,120,30,.5);box-shadow:0 0 16px 6px rgba(255,110,20,.55);animation:navWeak .7s ease-in-out infinite}
 @keyframes navWeak{0%,100%{transform:scale(.8);opacity:.35}50%{transform:scale(1.25);opacity:1}}
+/* Бир тилке: 🎯 максат · ×коэффициент · 🚗 таксилер (эски үч чиптин ордуна) */
+#earn,#tools{display:none!important}
+.cbar{display:flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:22px;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.16);font:inherit;font-weight:800;font-size:16px;color:#16161a;white-space:nowrap;cursor:pointer}
+.cbar.hide{display:none}.cbar img{width:24px;height:24px;object-fit:contain;vertical-align:-6px;margin-right:3px}.cbar i{color:#c9c9cf;font-style:normal;font-weight:400}
+.cbar .ck.hot{color:#c2185b;animation:ckHot 1.2s ease-in-out infinite}@keyframes ckHot{50%{opacity:.45}}
+.cbar.low{background:#fff1f0;color:#c62828}body.ridetuck .cbar{display:none}
+html.uidark .cbar{background:#26262c;color:#fff}html.uidark .cbar.low{background:#3a1d1d}
+.cbd{display:flex;flex-direction:column;gap:2px;margin:6px 0}.cbd .orow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
+.cbd .orow:last-child{border-bottom:0}.cbd img.oimg{width:44px;height:44px;object-fit:contain;flex:none}.cbd .ot{flex:1}.cbd .ot b{display:block;font-size:17px}.cbd .ot small{color:#8a8a93;font-size:14px}
+.cbd .gbar{height:8px;border-radius:5px;background:#eee;margin-top:6px;overflow:hidden}.cbd .gbar u{display:block;height:100%;background:#ffb703}
 </style>
 <link rel="stylesheet" href="/static/theme.css?v=178">
 <link rel="stylesheet" href="/static/dark.css?v=21">
@@ -137,7 +147,7 @@ body.onl.gpsweak .navme i{background:rgba(255,120,30,.5);box-shadow:0 0 16px 6px
   <div class="rcol"><button class="state hide" id="stBadge" style="display:none">Офлайн</button>
     <div class="hhr"><div class="modepill"><img src="/static/r_car.webp?v=24" alt=""><span><b>Айдоочу</b><br>режиминдесиз</span></div>
     <button class="tbtn hide topav" id="cabBtn" aria-label="Менин кабинетим">👤</button></div>
-    <div class="r2"><button class="ep hide" id="earn" data-tab="🎯"></button></div>
+    <div class="r2"><button class="ep hide" id="earn" data-tab="🎯"></button><button class="cbar hide" id="cbar" aria-label="Бүгүнкү абал"></button></div>
     <div class="tools hide" id="tools"><button class="sbtn" id="heatBtn" aria-label="Коэффициент" data-tab="×1.0"><i>💓</i>×1.0</button>
       <button class="sbtn peerb" id="peerBtn" aria-label="Жакын таксилер" data-tab="0"><img src="/static/peer_free.webp?v=4" alt=""><span>0</span></button></div>
     <div class="zpill" id="zoomBox"><button id="zIn" aria-label="Жакындатуу">+</button><i></i><button id="zOut" aria-label="Алыстатуу">−</button></div></div>
@@ -871,12 +881,11 @@ function cabChips() {
   ul.innerHTML = `<button id="dgChip" class="dgc">${yi("tools", "s")}<span>Диагностика</span><em class="${DIAG_N ? "n" : DIAG_N === 0 ? "z" : ""}">${DIAG_N ? DIAG_N : DIAG_N === 0 ? "✓" : ""}</em><i>›</i></button>` + wlHTML + warn.filter(w => has(w[2])).map(w => `<button data-cw="${w[2]}" class="w ${w[3]}">${yi(w[0], "s")}<span>${w[1]}</span><i>›</i></button>`).join("")
     + list.map(x => `<button data-cc="${x[2]}">${yi(x[0], "s")}<span>${x[1]}</span><i>›</i></button><div class="ccbody" data-cb="${x[2]}"></div>`).join("")
     + `<button id="ccOpts">${yi("opts", "s")}<span>Тарифтер жана опциялар</span><i>›</i></button>`
-    + `<button id="ccChips">${yi("map", "s")}<span>Картадагы чиптер</span><i>›</i></button>`
     + `<button id="ccTut">${yi("info", "s")}<span>Кантип колдонуу</span><i>›</i></button>`;
   (V.querySelector(".dcab") || V.querySelector(".rolesw") || h2).after(ul);
   list.forEach(x => { const b = ul.querySelector(`[data-cb="${x[2]}"]`); x[3].forEach(e => b.appendChild(e)); });
   ul.querySelector("#ccTut").onclick = tutOpen;
-  ul.querySelector("#ccOpts").onclick = optsOpen; ul.querySelector("#ccChips").onclick = chipsOpen;   // бөлүмдөр чиптин астына көчөт
+  ul.querySelector("#ccOpts").onclick = optsOpen;   // бөлүмдөр чиптин астына көчөт
   const toggle = (k, force) => {
     const btn = ul.querySelector(`[data-cc="${k}"]`); if (!btn) return;
     const y0 = btn.getBoundingClientRect().top, open = force ?? !btn.classList.contains("open");
@@ -1397,32 +1406,41 @@ TUCK.forEach(id => {
     if (el.dataset.swiped || el.classList.contains("tucked")) { e.stopImmediatePropagation(); e.preventDefault(); if (!el.dataset.swiped) tuckSet(id, false); }
   }, true);
 });
-// «Картадагы чиптер»: Яндекстегидей тизме — ар бир чипти которгуч менен көрсөтүү/жашыруу
-function chipsOpen() {
-  const tk = id => { try { return !!localStorage.getItem("tuck_" + id); } catch (e) { return false; } };
-  let hid = false; try { hid = localStorage.getItem("earnHide") === "1"; } catch (e) {}
-  const R = [
-    ["earn", "f_gross", "Күндүк максат", "Бүгүн канча таптыңыз, максатка канча калды", !tk("earn")],
-    ["earnHide", "f_ins", "Сумманы жашыруу", "Чипте сумманын ордуна ••• көрүнөт", hid],
-    ["heatBtn", "f_fee", "Суроо коэффициенти", "Заказ көп жерде баа ×1.1…×1.5 болот", !tk("heatBtn")],
-    ["peerBtn", "peer_free", "Жакынкы таксилер", "Жаныңыздагы линиядагы айдоочулар", !tk("peerBtn")],
-  ];
-  overlay(`<h2>Картадагы чиптер</h2><p class="muted">Картанын оң жагындагы чиптерди көрсөтүү же жашыруу. Чипти оңго сүрсөңүз да жашырылат.</p>
-    <div class="opts">${R.map(([k, ic, t, sub, on]) => `<label class="orow"><img class="oimg" src="/static/${ic}.webp?v=24" alt="" style="width:46px;height:46px;object-fit:contain">
-      <span class="ot"><b>${t}</b><small>${sub}</small></span><input type="checkbox" class="tg" data-chip="${k}" ${on ? "checked" : ""}></label>`).join("")}</div>
-    <button class="btn ghost" id="ovlX">Жабуу</button>`);
-  document.querySelectorAll("[data-chip]").forEach(c => c.onchange = () => {
-    const k = c.dataset.chip;
-    if (k === "earnHide") { try { localStorage.setItem("earnHide", c.checked ? "1" : "0"); } catch (e) {} earnPill(); }
-    else tuckSet(k, !c.checked);
-  });
+// ---------- Бир тилке (максат · коэффициент · таксилер) ----------
+const cbarHid = () => { try { return localStorage.getItem("earnHide") === "1"; } catch (e) { return false; } };
+const kHere = () => parseFloat(($("#heatBtn").dataset.tab || "×1").replace("×", "")) || 1;
+function cbarPaint() {
+  const bar = $("#cbar"), e = $("#earn"); if (!bar || !D) return;
+  bar.classList.toggle("hide", e.classList.contains("hide"));
+  const got = (D.today || {}).earned || 0, goal = D.goal || 1000, low = D.min_balance > 0 && D.balance < D.min_balance, k = kHere();
+  const free = $("#peerBtn").dataset.tab || "0";
+  bar.classList.toggle("low", low);
+  const g = low ? `⚠️ Баланс аз` : cbarHid() ? `<img src="/static/f_gross.webp?v=1" alt="">••• с` : `<img src="/static/f_gross.webp?v=1" alt="">${got.toLocaleString("ru-RU")}/${goal.toLocaleString("ru-RU")}`;
+  const html = `<span>${g}</span><i>·</i><span class="ck${k >= 1.2 ? " hot" : ""}"><img src="/static/f_fee.webp?v=1" alt="">×${k.toFixed(1)}</span><i>·</i><span><img src="/static/peer_free.webp?v=4" alt="">${free}</span>`;
+  if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
 }
-// Чипти узак басса (0,6 сек) — «Картадагы чиптер» ачылат
-TUCK.forEach(id => { const el = document.getElementById(id); if (!el) return; let t = null;
-  const stop = () => { clearTimeout(t); t = null; };
-  el.addEventListener("touchstart", () => { stop(); t = setTimeout(() => { t = null; el.dataset.swiped = "1"; setTimeout(() => delete el.dataset.swiped, 500);
-    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} chipsOpen(); }, 600); }, {passive:true});
-  el.addEventListener("touchmove", stop, {passive:true}); el.addEventListener("touchend", stop); el.addEventListener("touchcancel", stop); });
+function cbarOpen() {
+  const got = (D.today || {}).earned || 0, goal = D.goal || 1000, low = D.min_balance > 0 && D.balance < D.min_balance, k = kHere();
+  const free = $("#peerBtn").dataset.tab || "0", all = ($("#peerBtn span").textContent || "0").split(" ")[0];
+  overlay(`<h2>Бүгүнкү абал</h2><div class="cbd">
+    <div class="orow"><img class="oimg" src="/static/f_gross.webp?v=1" alt=""><span class="ot"><b>${got.toLocaleString("ru-RU")} с / ${goal.toLocaleString("ru-RU")} с</b>
+      <small>${got >= goal ? "🎉 Күндүк максат аткарылды" : "Максатка " + (goal - got).toLocaleString("ru-RU") + " с калды"}</small><div class="gbar"><u style="width:${Math.min(100, got / goal * 100).toFixed(1)}%"></u></div></span></div>
+    <label class="orow"><img class="oimg" src="/static/f_ins.webp?v=1" alt=""><span class="ot"><b>Сумманы жашыруу</b><small>Тилкеде сумманын ордуна •••</small></span><input type="checkbox" class="tg" id="cbHide" ${cbarHid() ? "checked" : ""}></label>
+    <label class="orow"><img class="oimg" src="/static/f_fee.webp?v=1" alt=""><span class="ot"><b>Коэффициент ×${k.toFixed(1)}</b><small>Талап картасы: кайсы жерде заказ көп</small></span><input type="checkbox" class="tg" id="cbHeat" ${heatOn ? "checked" : ""}></label>
+    <label class="orow"><img class="oimg" src="/static/peer_free.webp?v=4" alt=""><span class="ot"><b>Жакын таксилер: ${all}</b><small>${free} бош · картада көрсөтүү</small></span><input type="checkbox" class="tg" id="cbPeer" ${peerOn ? "checked" : ""}></label></div>
+    ${low ? `<button class="btn main" id="cbTop">➕ Балансты толуктоо</button>` : `<button class="btn main" id="cbEarn">Кирешени ачуу</button>`}
+    <button class="btn ghost" id="ovlX">Жабуу</button>`);
+  $("#cbHide").onchange = e => { try { localStorage.setItem("earnHide", e.target.checked ? "1" : "0"); } catch (x) {} earnPill(); cbarPaint(); };
+  $("#cbHeat").onchange = () => $("#heatBtn").onclick();
+  $("#cbPeer").onchange = () => $("#peerBtn").onclick();
+  const t = $("#cbTop"), en = $("#cbEarn");
+  if (t) t.onclick = () => { closeOverlay(); window.SHEET && SHEET.expand(); D.pending_topup ? viewCabinet("earn") : viewTopup(); };
+  if (en) en.onclick = () => { closeOverlay(); window.SHEET && SHEET.expand(); viewCabinet("earn"); };
+}
+$("#cbar").onclick = cbarOpen;
+new MutationObserver(cbarPaint).observe($("#earn"), {attributes:true, childList:true, subtree:true});
+new MutationObserver(cbarPaint).observe($("#heatBtn"), {attributes:true, childList:true});
+new MutationObserver(cbarPaint).observe($("#peerBtn"), {attributes:true, childList:true, subtree:true});
 function swipeHint() {             // бир жолу: «→ сүрүп жашырыңыз»
   try { if (localStorage.getItem("swHint")) return; localStorage.setItem("swHint", "1"); } catch (e) { return; }
   const b = document.getElementById("heatBtn"); if (!b || b.classList.contains("tucked") || !b.offsetParent) return;
