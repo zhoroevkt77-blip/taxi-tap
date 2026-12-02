@@ -871,11 +871,12 @@ function cabChips() {
   ul.innerHTML = `<button id="dgChip" class="dgc">${yi("tools", "s")}<span>Диагностика</span><em class="${DIAG_N ? "n" : DIAG_N === 0 ? "z" : ""}">${DIAG_N ? DIAG_N : DIAG_N === 0 ? "✓" : ""}</em><i>›</i></button>` + wlHTML + warn.filter(w => has(w[2])).map(w => `<button data-cw="${w[2]}" class="w ${w[3]}">${yi(w[0], "s")}<span>${w[1]}</span><i>›</i></button>`).join("")
     + list.map(x => `<button data-cc="${x[2]}">${yi(x[0], "s")}<span>${x[1]}</span><i>›</i></button><div class="ccbody" data-cb="${x[2]}"></div>`).join("")
     + `<button id="ccOpts">${yi("opts", "s")}<span>Тарифтер жана опциялар</span><i>›</i></button>`
+    + `<button id="ccChips">${yi("map", "s")}<span>Картадагы чиптер</span><i>›</i></button>`
     + `<button id="ccTut">${yi("info", "s")}<span>Кантип колдонуу</span><i>›</i></button>`;
   (V.querySelector(".dcab") || V.querySelector(".rolesw") || h2).after(ul);
   list.forEach(x => { const b = ul.querySelector(`[data-cb="${x[2]}"]`); x[3].forEach(e => b.appendChild(e)); });
   ul.querySelector("#ccTut").onclick = tutOpen;
-  ul.querySelector("#ccOpts").onclick = optsOpen;   // бөлүмдөр чиптин астына көчөт
+  ul.querySelector("#ccOpts").onclick = optsOpen; ul.querySelector("#ccChips").onclick = chipsOpen;   // бөлүмдөр чиптин астына көчөт
   const toggle = (k, force) => {
     const btn = ul.querySelector(`[data-cc="${k}"]`); if (!btn) return;
     const y0 = btn.getBoundingClientRect().top, open = force ?? !btn.classList.contains("open");
@@ -1396,6 +1397,32 @@ TUCK.forEach(id => {
     if (el.dataset.swiped || el.classList.contains("tucked")) { e.stopImmediatePropagation(); e.preventDefault(); if (!el.dataset.swiped) tuckSet(id, false); }
   }, true);
 });
+// «Картадагы чиптер»: Яндекстегидей тизме — ар бир чипти которгуч менен көрсөтүү/жашыруу
+function chipsOpen() {
+  const tk = id => { try { return !!localStorage.getItem("tuck_" + id); } catch (e) { return false; } };
+  let hid = false; try { hid = localStorage.getItem("earnHide") === "1"; } catch (e) {}
+  const R = [
+    ["earn", "f_gross", "Күндүк максат", "Бүгүн канча таптыңыз, максатка канча калды", !tk("earn")],
+    ["earnHide", "f_ins", "Сумманы жашыруу", "Чипте сумманын ордуна ••• көрүнөт", hid],
+    ["heatBtn", "f_fee", "Суроо коэффициенти", "Заказ көп жерде баа ×1.1…×1.5 болот", !tk("heatBtn")],
+    ["peerBtn", "peer_free", "Жакынкы таксилер", "Жаныңыздагы линиядагы айдоочулар", !tk("peerBtn")],
+  ];
+  overlay(`<h2>Картадагы чиптер</h2><p class="muted">Картанын оң жагындагы чиптерди көрсөтүү же жашыруу. Чипти оңго сүрсөңүз да жашырылат.</p>
+    <div class="opts">${R.map(([k, ic, t, sub, on]) => `<label class="orow"><img class="oimg" src="/static/${ic}.webp?v=24" alt="" style="width:46px;height:46px;object-fit:contain">
+      <span class="ot"><b>${t}</b><small>${sub}</small></span><input type="checkbox" class="tg" data-chip="${k}" ${on ? "checked" : ""}></label>`).join("")}</div>
+    <button class="btn ghost" id="ovlX">Жабуу</button>`);
+  document.querySelectorAll("[data-chip]").forEach(c => c.onchange = () => {
+    const k = c.dataset.chip;
+    if (k === "earnHide") { try { localStorage.setItem("earnHide", c.checked ? "1" : "0"); } catch (e) {} earnPill(); }
+    else tuckSet(k, !c.checked);
+  });
+}
+// Чипти узак басса (0,6 сек) — «Картадагы чиптер» ачылат
+TUCK.forEach(id => { const el = document.getElementById(id); if (!el) return; let t = null;
+  const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener("touchstart", () => { stop(); t = setTimeout(() => { t = null; el.dataset.swiped = "1"; setTimeout(() => delete el.dataset.swiped, 500);
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} chipsOpen(); }, 600); }, {passive:true});
+  el.addEventListener("touchmove", stop, {passive:true}); el.addEventListener("touchend", stop); el.addEventListener("touchcancel", stop); });
 function swipeHint() {             // бир жолу: «→ сүрүп жашырыңыз»
   try { if (localStorage.getItem("swHint")) return; localStorage.setItem("swHint", "1"); } catch (e) { return; }
   const b = document.getElementById("heatBtn"); if (!b || b.classList.contains("tucked") || !b.offsetParent) return;
