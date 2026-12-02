@@ -86,7 +86,7 @@ td input.f{padding:7px 8px;max-width:90px;min-width:58px}
 .dgl summary::-webkit-details-marker{display:none}.dgl summary b{display:inline!important;margin:0!important}.dgl summary{display:block}.dgl .r{color:#c22}.dgl .o{color:#b26a00}.dgi{padding:3px 0 0 4px;font-size:15px}.dgi.bad{color:#b42318}
 .dsdr{width:30px;height:30px;border-radius:50%;background:#1f9d55;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff}.dsdr.b{background:#f5b800}.dsdrv{margin-top:10px;font-size:16px}body.dispm nav{justify-content:space-between}.xdr{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:8px;border:1px solid #eee;border-radius:12px}.xdr img{width:84px;height:56px;object-fit:cover;border-radius:8px}.xdr .btn{padding:6px 10px;font-size:14px;margin-top:4px}.dlink{margin:0 14px 10px;padding:12px;border-radius:14px;background:#fffbea;border:1.5px solid #ffe08a;display:flex;flex-direction:column;gap:6px}.dlink span{font-size:14px;color:#6b6b75}.dlink b{word-break:break-all}.dlink div{display:flex;gap:8px}.dlink .btn{flex:1}.dxb{display:flex;flex-direction:column;gap:6px}.dxb a.btn{text-decoration:none;text-align:center}
 </style>
-<link rel="stylesheet" href="/static/theme.css?v=177">
+<link rel="stylesheet" href="/static/theme.css?v=178">
 </head>
 <body class="adm">
 <header><div class="logo"><img src="/static/logo.png?v=2" alt="">Такси <b>ТАП!</b><span class="ver">Админ</span></div><div class="live" id="live"></div></header>
@@ -153,7 +153,7 @@ function viewMap() {
       <span class="muted">Кардар чалса — «☎ Диспетчер» бөлүмүнөн заказ бериңиз.</span></div>
       <button class="btn gold" id="poOpen">☎ Диспетчер</button></div></div>
     <div id="map"></div>
-    <div class="legend"><label style="cursor:pointer"><input type="checkbox" id="lostT"> <i style="background:#D8443A"></i>Айдоочусуз калгандар (7 күн)</label><span><i style="background:var(--ok)"></i>Бош айдоочу</span><label style="cursor:pointer"><input type="checkbox" id="restT" checked> <i style="background:#9a9aa5"></i>Эс алууда (24 саат)</label><span><i style="background:var(--navy)"></i>Сапардагы айдоочу</span><span><i style="background:var(--gold)"></i>Айдоочу изделүүдө</span><span><i style="background:#378ADD"></i>Жүргүнчү күтүп турат</span></div>
+    <div class="legend"><label style="cursor:pointer"><input type="checkbox" class="tg sm" id="lostT"> <i style="background:#D8443A"></i>Айдоочусуз калгандар (7 күн)</label><span><i style="background:var(--ok)"></i>Бош айдоочу</span><label style="cursor:pointer"><input type="checkbox" class="tg sm" id="restT" checked> <i style="background:#9a9aa5"></i>Эс алууда (24 саат)</label><span><i style="background:var(--navy)"></i>Сапардагы айдоочу</span><span><i style="background:var(--gold)"></i>Айдоочу изделүүдө</span><span><i style="background:#378ADD"></i>Жүргүнчү күтүп турат</span></div>
     <div class="panel"><h3>Активдүү заказдар</h3><div id="act"></div></div>`;
   map = L.map("map", {zoomControl:true}).setView([41.0377, 72.7470], 12);
   setupArea(map, {minZoom:9, center:false});
@@ -340,17 +340,17 @@ async function viewDrivers() {
       ${d.status === "blocked" && d.blocked_by && d.blocked_by.startsWith("park:") ? `<span class="muted" style="display:block">⛔ парк бөгөттөгөн</span>` : ""}
       ${d.status === "rejected" && d.reject_note ? `<span class="muted">Себеби: ${esc(d.reject_note)}</span>` : ""}${lic(d)}${d.status === "active" || d.status === "blocked" ? xdocs(d) : ""}
       ${diagLine(d.diag)}
-      <label style="display:flex;gap:6px;align-items:center;font-size:15px;margin-top:6px"><input type="checkbox" data-afree="${esc(d.uid)}" ${d.area_free ? "checked" : ""}> Аймак чектөөсүз (тест)</label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:15px;margin-top:6px"><input type="checkbox" class="tg" data-afree="${esc(d.uid)}" ${d.area_free ? "checked" : ""}> Аймак чектөөсүз (тест)</label>
       ${d.status === "active" || d.status === "blocked" ? `<details class="dfd" data-dfu="${esc(d.uid)}"><summary class="muted" style="cursor:pointer">💰 Киреше</summary><div class="dfbox muted">Жүктөлүүдө…</div></details>` : ""}
       ${d.status === "pending" ? docs(d) + checks(d) : `<details><summary class="muted" style="cursor:pointer">📄 Документтер</summary>${docs(d)}</details>`}
       ${photoBox(d)}
       ${d.status === "active" ? `<span class="muted" data-cl="${esc(d.uid)}">${[["econom","Эконом"],["comfort","Комфорт"],["minivan","Минивэн"],["delivery","Жеткирүү"]].map(([c, t]) =>
-        `<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" value="${c}" ${(d.classes || "econom,delivery").split(",").includes(c) ? "checked" : ""}> ${t}</label>`).join("")}</span>` : ""}</div>
+        `<label style="margin-right:12px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" class="tg sm" value="${c}" ${(d.classes || "econom,delivery").split(",").includes(c) ? "checked" : ""}> ${t}</label>`).join("")}</span>` : ""}</div>
       ${d.status === "pending" ? `<button class="btn ok" data-a="approve" data-u="${esc(d.uid)}" disabled title="Адегенде бардык белгилерди коюңуз">Ырастоо</button><button class="btn bad" data-a="reject" data-u="${esc(d.uid)}">Баш тартуу</button>`
         : `<button class="btn" data-bal="${esc(d.uid)}">± Баланс</button>` + (d.status === "blocked"
           ? `<button class="btn ok" data-a="unblock" data-u="${esc(d.uid)}">Ачуу</button>` : `<button class="btn bad" data-a="block" data-u="${esc(d.uid)}">Бөгөттөө</button>`)}</div>`;
   const xreqHTML = `<div class="panel"><h3>📄 Кошумча документтер</h3><div style="padding:0 14px 12px">
-    ${Object.entries(XN).map(([k, [ic, nm]]) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-xq="${k}" ${xreq[k] ? "checked" : ""}> ${ic} ${nm} — <b>милдеттүү</b></label>`).join("")}
+    ${Object.entries(XN).map(([k, [ic, nm]]) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="tg" data-xq="${k}" ${xreq[k] ? "checked" : ""}> ${ic} ${nm} — <b>милдеттүү</b></label>`).join("")}
     <p class="muted">Милдеттүү болсо — документи жок же мөөнөтү бүткөн айдоочу линияга чыга албайт. Өчүк болсо — эскертүү гана.</p></div></div>`;
   $("#main").innerHTML = xreqHTML + (pend.length ? `<div class="panel"><h3>Ырастоону күткөндөр (${pend.length})</h3>${pend.map(row).join("")}</div>` : "")
     + `<div class="panel"><h3>Бардык айдоочулар (${rest.length})</h3>${rest.map(row).join("") || `<div class="empty">Айдоочу жок.</div>`}</div>`;
@@ -585,7 +585,7 @@ async function viewParks(edit) {
         <div class="muted">Айдоочулар: ${p.drivers} (линияда ${p.online}) · Ушул ай: ${p.month.rides} сапар, айдоочулар тапкан акча ${money(p.month.gross)}, тапканы <b>${money(p.month.earned)}</b></div>
         <div style="margin-top:4px;font-size:16px">📅 Бул дүйшөмбүдө төлөө (${esc(p.week)} чейин): <b style="color:${p.due > 0 ? "var(--ok)" : "inherit"}">${money(p.due)}</b>
           <span class="muted">· ушул апта: ${money(p.this_week)} · бардыгы төлөнгөн ${money(p.paid)}</span></div>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:16px"><input type="checkbox" data-self="${p.id}" ${p.self_approve ? "checked" : ""} style="width:20px;height:20px">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:16px"><input type="checkbox" class="tg" data-self="${p.id}" ${p.self_approve ? "checked" : ""}>
           <span><b>Айдоочуларын өзү тастыктайт</b> <span class="muted">— өчүк болсо, арыздар сизге келет${p.pending ? ` · ⏳ ${p.pending} арыз күтүүдө` : ""}</span></span></label></div>
         <div class="acts"><a class="btn" href="/park?id=${p.id}" target="_blank">Кабинети</a>
           <button class="btn" data-ed="${p.id}">Өзгөртүү</button><button class="btn ${p.active ? "bad" : "ok"}" data-pact="${p.id}" data-on="${p.active ? 0 : 1}">${p.active ? "⛔ Өчүрүү" : "✓ Күйгүзүү"}</button><button class="btn gold" data-pay="${p.id}">💸 Төлөдүм</button></div></div>`).join("")
@@ -713,7 +713,7 @@ async function viewFinance() {
       <div><label>Арзандатуу, сом</label><input class="f" id="pcA" inputmode="numeric" placeholder="50"></div>
       <div><label>Канча жолу (0 = чексиз)</label><input class="f" id="pcM" inputmode="numeric" value="0"></div>
       <div><label>Мөөнөтү (бош = чексиз)</label><input class="f" id="pcE" type="date"></div>
-      <div><label><input type="checkbox" id="pcF" checked> Биринчи сапар үчүн гана</label></div></div>
+      <div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="tg" id="pcF" checked> Биринчи сапар үчүн гана</label></div></div>
     <div style="padding:0 14px 14px"><button class="btn gold" id="pcSave">Промокод түзүү</button> <span class="muted" id="pcMsg"></span>
       <p class="muted">Жүргүнчү азыраак төлөйт; айырманы сапар бүткөндө система айдоочунун балансына кошот — чыгым сиздики.</p></div></div>
     <div class="panel"><h3>Камдык көчүрмө</h3><div class="item"><div class="main"><span class="muted">Күн сайын 03:00дө автоматтык түрдө жасалат жана Telegram'ыңызга файл болуп келет. Азыр жүктөп алуу:</span></div>

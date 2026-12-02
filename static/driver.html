@@ -125,7 +125,7 @@ body.onl .navme i{background:rgba(255,190,0,.42);box-shadow:0 0 18px 6px rgba(25
 body.onl.gpsweak .navme i{background:rgba(255,120,30,.5);box-shadow:0 0 16px 6px rgba(255,110,20,.55);animation:navWeak .7s ease-in-out infinite}
 @keyframes navWeak{0%,100%{transform:scale(.8);opacity:.35}50%{transform:scale(1.25);opacity:1}}
 </style>
-<link rel="stylesheet" href="/static/theme.css?v=177">
+<link rel="stylesheet" href="/static/theme.css?v=178">
 <link rel="stylesheet" href="/static/dark.css?v=21">
 <script src="/static/night.js?v=2"></script>
 </head>
@@ -1338,7 +1338,7 @@ function openNav(p, choose, via) {
   if (k && NAVS[k] && !choose) return navGo(k, p, via);
   overlay(`<h2>🧭 Кайсы навигатор менен барасыз?</h2>
     ${Object.entries(NAVS).map(([k, n]) => `<button class="btn ghost" data-nav="${k}">${n.t}</button>`).join("")}
-    <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="navRem" checked style="width:20px;height:20px"> Эстеп калсын (кабинеттен өзгөртсө болот)</label>
+    <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="tg" id="navRem" checked> Эстеп калсын (кабинеттен өзгөртсө болот)</label>
     <button class="btn ghost" id="ovlX">Жабуу</button>`);
   document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
     const k = b.dataset.nav; try { if (!p || $("#navRem").checked) localStorage.setItem("nav", k); } catch (e) {}   // кабинеттен тандаса — дайыма сакталат
