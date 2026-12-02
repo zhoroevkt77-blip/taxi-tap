@@ -1304,10 +1304,36 @@ const NAVS = {
   dgis:   {t:"2ГИС", u:(p, via = []) => { const q = via[0] || p; return `dgis://2gis.ru/routeSearch/rsType/car/to/${q[1]},${q[0]}`; }},
   google: {t:"Google Maps", u:(p, via = []) => `https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}&travelmode=driving` + (via.length ? "&waypoints=" + encodeURIComponent(via.map(v => v[0] + "," + v[1]).join("|")) : "")},
 };
+// Тиркеме орнотулбаса: Androidде intent:// өзү браузерге (Яндекс Карталар) өтөт; калган учурда 2 сек. кийин тандоо чыгат
+const NAV_APP = {yandex:{scheme:"yandexnavi", pkg:"ru.yandex.yandexnavi"}, dgis:{scheme:"dgis", pkg:"ru.dublgis.dgismobile"}};
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+function navGo(k, p, via) {
+  via = via || []; extNav = Date.now();
+  const url = NAVS[k].u(p, via), app = NAV_APP[k];
+  if (!app) return void (location.href = url);                  // веб шилтеме — браузерде да ачылат
+  if (IS_ANDROID) {
+    const web = NAVS.yamaps.u(p, via);
+    location.href = "intent://" + url.replace(/^[a-z]+:\/\//, "") + "#Intent;scheme=" + app.scheme + ";package=" + app.pkg
+      + ";S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+  } else location.href = url;
+  let left = false; const gone = () => { left = true; };
+  document.addEventListener("visibilitychange", gone, {once:true}); window.addEventListener("pagehide", gone, {once:true}); window.addEventListener("blur", gone, {once:true});
+  setTimeout(() => {
+    if (left || document.visibilityState !== "visible") return;
+    overlay(`<h2>🧭 ${NAVS[k].t} ачылбады</h2>
+      <p class="muted">Телефонуңузда бул тиркеме жок окшойт. Маршрутту башкача ачсаңыз болот:</p>
+      <button class="btn main" id="nfWeb">🌐 Браузерде ачуу (Яндекс Карталар)</button>
+      <button class="btn ghost" id="nfOther">🧭 Башка навигатор тандоо</button>
+      <a class="btn ghost" id="nfGet" href="${IS_ANDROID ? "https://play.google.com/store/apps/details?id=" + app.pkg : (k === "dgis" ? "https://apps.apple.com/app/id481627348" : "https://apps.apple.com/app/id474500851")}" target="_blank" rel="noopener">⬇️ ${NAVS[k].t} жүктөп алуу</a>
+      <button class="btn ghost" id="ovlX">Жабуу</button>`);
+    $("#nfWeb").onclick = () => { closeOverlay(); extNav = Date.now(); location.href = NAVS.yamaps.u(p, via); };
+    $("#nfOther").onclick = () => { closeOverlay(); openNav(p, true, via); };
+  }, 2200);
+}
 const navPref = () => { try { return localStorage.getItem("nav") || ""; } catch (e) { return ""; } };
 function openNav(p, choose, via) {
   const k = navPref(); via = via || [];
-  if (k && NAVS[k] && !choose) { extNav = Date.now(); return void (location.href = NAVS[k].u(p, via)); }
+  if (k && NAVS[k] && !choose) return navGo(k, p, via);
   overlay(`<h2>🧭 Кайсы навигатор менен барасыз?</h2>
     ${Object.entries(NAVS).map(([k, n]) => `<button class="btn ghost" data-nav="${k}">${n.t}</button>`).join("")}
     <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="navRem" checked style="width:20px;height:20px"> Эстеп калсын (кабинеттен өзгөртсө болот)</label>
@@ -1315,7 +1341,7 @@ function openNav(p, choose, via) {
   document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
     const k = b.dataset.nav; try { if (!p || $("#navRem").checked) localStorage.setItem("nav", k); } catch (e) {}   // кабинеттен тандаса — дайыма сакталат
     const nn = $("#navNow"); if (nn) nn.textContent = NAVS[k].t;        // кабинетте дароо жаңырсын
-    closeOverlay(); if (p) { extNav = Date.now(); location.href = NAVS[k].u(p, via); } else toast("✓ Навигатор: " + NAVS[k].t, 1500);
+    closeOverlay(); if (p) navGo(k, p, via); else toast("✓ Навигатор: " + NAVS[k].t, 1500);
   });
 }
 function overlay(html) { $("#ovlc").innerHTML = html; $("#ovl").classList.remove("hide"); const x = $("#ovlX"); if (x) x.onclick = closeOverlay; }
