@@ -16,7 +16,7 @@
     while ((m = RE.exec(t))) {
       if (m.index > last) f.appendChild(document.createTextNode(t.slice(last, m.index)));
       const i = document.createElement("img"); i.className = "emo"; i.alt = m[1]; i.draggable = false;
-      i.src = "/static/e_" + M[m[1]] + ".webp?v=1"; f.appendChild(i); last = m.index + m[0].length;
+      i.src = "/static/e_" + M[m[1]] + ".webp?v=3"; f.appendChild(i); last = m.index + m[0].length;
     }
     if (last < t.length) f.appendChild(document.createTextNode(t.slice(last)));
     p.replaceChild(f, node);
