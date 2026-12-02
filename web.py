@@ -219,6 +219,7 @@ def driver_state(uid, seen=False):
           "photo": core.photo_state(d) if d else None,
           "offer": None, "ride": None, "next": None, "pay_info": core.PAY_INFO,
           "classes": sorted(core.driver_classes(d)) if d else [],
+          "cls_off": sorted(core.driver_off(d)) if d else [],
           "class_names": {c: x["name"] for c, x in core.class_config().items()},
           "home": {"set": d.get("home_lat") is not None, "on": bool(d.get("home_on")),
                    "left": core.home_uses_left(d) if d else 0,
@@ -944,6 +945,10 @@ class H(BaseHTTPRequestHandler):
         if action == "diag":                       # телефондун текшерүүлөрү (GPS, үн, батарея…) — админ/парк көрсүн
             core.set_diag_dev(uid, b.get("items"))
             return self._json({"ok": True})
+        if action == "cls_off":                    # «Тарифтер жана опциялар»: айдоочу кайсы заказдарды албайт
+            off = [x for x in (b.get("off") or []) if x in core.DRIVER_OPTS]
+            core.set_driver(uid, cls_off=",".join(dict.fromkeys(off)))
+            return self._json(driver_state(uid))
         if action == "goal":
             g = int(_num(b.get("goal")) or 0)
             if not 100 <= g <= 50000:

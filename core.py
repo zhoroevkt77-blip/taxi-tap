@@ -333,6 +333,7 @@ NEW_COLUMNS = {
                 "doc_license": "TEXT", "doc_techpass": "TEXT", "doc_car": "TEXT",
                 "reject_note": "TEXT",
                 "classes": "TEXT",                 # 'econom,delivery,comfort,minivan'
+                "cls_off": "TEXT",                 # айдоочу өзү өчүргөн заказ түрлөрү: 'delivery,stops'
                 "next_ride": "INTEGER",            # сапар бүтө электе алган кийинки заказ
                 "home_lat": "REAL", "home_lon": "REAL", "home_on": "INTEGER DEFAULT 0",
                 "home_day": "TEXT", "home_uses": "INTEGER DEFAULT 0",
@@ -1805,10 +1806,23 @@ def driver_classes(d):
     return set(raw.split(",")) if raw else set(DEFAULT_DRIVER_CLASSES)
 
 
-def can_take(d, cls):
-    """Комфорт / минивэн айдоочусу эконом заказды да ала алат."""
-    have = driver_classes(d)
+DRIVER_OPTS = ("econom", "delivery", "stops", "comfort", "minivan")   # айдоочу Кабинеттен күйгүзүп/өчүрө алат
+
+
+def driver_off(d):
+    raw = (d or {}).get("cls_off")
+    return set(x for x in raw.split(",") if x) if raw else set()
+
+
+def can_take(d, cls, ride=None):
+    """Комфорт / минивэн айдоочусу эконом заказды да ала алат.
+    Айдоочу өзү өчүргөн түрлөр (мис. Жеткирүү, «Бир нече дарек») ага сунушталбайт."""
+    have, off = driver_classes(d), driver_off(d)
     cls = cls or "econom"
+    if cls in off:
+        return False
+    if ride is not None and "stops" in off and ride_stops(ride):
+        return False
     return cls in have or (cls == "econom" and bool(have & {"comfort", "minivan"}))
 
 

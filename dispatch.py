@@ -37,7 +37,7 @@ def candidates(ride, radius_km):
 
     def ok(d):
         return not (d["uid"] in tried or (d["uid"] == ride["passenger"] and not core.TEST_SELF_ORDER)) \
-            and core.can_take(d, ride.get("cls")) and core.toward_home(d, ride)
+            and core.can_take(d, ride.get("cls"), ride) and core.toward_home(d, ride)
 
     for d in core.online_drivers():
         if core.AREA_ON and not core.in_area(d["lat"], d["lon"]):

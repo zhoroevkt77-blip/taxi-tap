@@ -943,3 +943,15 @@ html.uidark .stl .row.cur{background:#3a3218!important;color:#fff}html.uidark .s
 html.uidark .gcard{background:#25262b;border-color:#3a3b41}html.uidark .gnum span,html.uidark .gleft{color:#ccc}html.uidark .gch,html.uidark .gpick button{background:#2f3036;color:#eee;border-color:#3a3b41}html.uidark .gbar,html.uidark #earn .gp i{background:#3a3b41}
 .ginf{width:24px;height:24px;border-radius:50%;border:0;background:#f1f1f4;color:#8a8a95;font:italic 700 15px/24px Georgia,serif;margin-left:6px;vertical-align:2px;padding:0}html.uidark .ginf{background:#2f3036;color:#aaa}
 .dcab .cab-av,.cab2 .dcab .cab-av{width:128px!important;height:128px!important;font-size:52px!important;border-width:5px}.dcab .cab-av .cam,.dcab .cab-av>i{transform:scale(1.15)}
+
+/* Яндекстегидей сүрмө которгуч (☐ ордуна): күйүк — сары, өчүк — боз */
+input[type=checkbox].tg{-webkit-appearance:none;appearance:none;flex:none;width:54px!important;height:32px!important;margin:0;border-radius:20px;background:#d9d9de;position:relative;cursor:pointer;transition:background .2s ease;outline:none;vertical-align:middle}
+input[type=checkbox].tg:before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,1.4,.6,1)}
+input[type=checkbox].tg:checked{background:#ffcc00}
+input[type=checkbox].tg:checked:before{transform:translateX(22px)}
+input[type=checkbox].tg:disabled{opacity:.45;cursor:default}
+body.dark input[type=checkbox].tg:not(:checked),html.uidark input[type=checkbox].tg:not(:checked){background:#4a4a52}
+/* «Тарифтер жана опциялар» */
+.opts{display:flex;flex-direction:column;gap:4px;margin:8px 0 4px}.opts .orow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
+.opts .orow:last-child{border-bottom:0}.opts .oimg{width:64px;height:40px;object-fit:contain;flex:none}.opts .oe{width:64px;text-align:center;font-size:28px;flex:none}
+.opts .ot{flex:1;min-width:0}.opts .ot b{display:block;font-size:17.5px}.opts .ot small{display:block;color:#8a8a93;font-size:14px;line-height:1.3}

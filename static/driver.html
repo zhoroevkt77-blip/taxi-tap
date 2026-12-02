@@ -125,7 +125,7 @@ body.onl .navme i{background:rgba(255,190,0,.42);box-shadow:0 0 18px 6px rgba(25
 body.onl.gpsweak .navme i{background:rgba(255,120,30,.5);box-shadow:0 0 16px 6px rgba(255,110,20,.55);animation:navWeak .7s ease-in-out infinite}
 @keyframes navWeak{0%,100%{transform:scale(.8);opacity:.35}50%{transform:scale(1.25);opacity:1}}
 </style>
-<link rel="stylesheet" href="/static/theme.css?v=176">
+<link rel="stylesheet" href="/static/theme.css?v=177">
 <link rel="stylesheet" href="/static/dark.css?v=21">
 <script src="/static/night.js?v=2"></script>
 </head>
@@ -406,7 +406,7 @@ function homeHTML() {
     <button class="btn ghost" id="hset" style="width:auto;margin:0;padding:10px 12px;font-size:16px;white-space:nowrap;flex:none">Ушул жер — үйүм</button></div>`;
   return `<div class="sw"><div><b>🏠 Үйгө карай</b><div class="muted">${h.on ? "Күйүк: үйүңүздүн жагына заказдар гана келет" : `Бүгүн дагы ${h.left} жолу күйгүзсө болот`}</div>
     <a href="#" id="hset" class="muted" style="font-size:13px">Үйдүн жерин жаңыртуу (азыркы жериңиз)</a></div>
-    <input type="checkbox" id="hon" ${h.on ? "checked" : ""} ${!h.on && !h.left ? "disabled" : ""} style="width:24px;height:24px"></div>`;
+    <input type="checkbox" class="tg" id="hon" ${h.on ? "checked" : ""} ${!h.on && !h.left ? "disabled" : ""}></div>`;
 }
 function bindHome() {
   const hs = $("#hset"); if (hs) hs.onclick = async e => { e.preventDefault();
@@ -579,7 +579,7 @@ function viewHome() {
   const topup = D.pending_topup ? `<div class="note">🕓 Чегиңиз текшерилүүдө. Ырасталганда балансыңызга кошулат.</div>`
     : `<button class="btn ghost" id="top">➕ Балансты толуктоо</button>`;
   const sw = D.tg ? `<div class="sw"><div><b>Telegram билдирүүлөрү</b><div class="muted">Сайт жабык болсо да жаңы заказ жөнүндө кабар келет</div></div>
-    <input type="checkbox" id="nt" ${D.notify ? "checked" : ""} style="width:24px;height:24px"></div>` : "";
+    <input type="checkbox" class="tg" id="nt" ${D.notify ? "checked" : ""}></div>` : "";
   if (D.online) {
     render(`${outHTML()}<div class="wait"><div class="blink"${D.in_area === false ? ' style="background:var(--bad)"' : ""}></div><div><b>${D.in_area === false ? "Заказ келбейт — аймактын сыртындасыз" : "Заказ күтүлүүдө"}${D.home && D.home.on ? " · 🏠 үйгө карай" : ""}</b><div class="muted">${D.in_area === false ? "10 мүнөттүн ичинде аймакка кирбесеңиз, линиядан өзү чыгарылат" : "Экранды өчүрбөңүз — GPS иштеп турат"}</div></div></div>
       ${stats}<div id="hot"></div>${homeHTML()}<button class="btn red" id="off">Линиядан чыгуу</button>`);
@@ -667,7 +667,7 @@ const YI_P = {
   check:'<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   alert:'<path d="M12 9v4M12 17h.01M10.4 3.9 2.6 17.5A1.9 1.9 0 0 0 4.2 20h15.6a1.9 1.9 0 0 0 1.6-2.5L13.6 3.9a1.9 1.9 0 0 0-3.2 0z"/>'};
-const YI_IMG = {info:"c_book", tools:"ic_wrench", car:"c_taxi", message:"n_help", pin:"c_addr", wallet:"n_earn", check:"ic_check", clock:"c_trips", map:"c_map"};
+const YI_IMG = {info:"c_book", opts:"c_taxi", tools:"ic_wrench", car:"c_taxi", message:"n_help", pin:"c_addr", wallet:"n_earn", check:"ic_check", clock:"c_trips", map:"c_map"};
 function yi(n, cls) { const f = YI_IMG[n] || "ic_" + n; return `<img class="yi${cls ? " " + cls : ""}" src="/static/${f}.webp?v=24" alt="">`; }
 let ME_D = {};
 function workHTML() {
@@ -777,7 +777,7 @@ function viewCabinet(part) {
     ${photoCard()}
     ${licNote()}
     <div class="sw">${yi("volume")}<div style="flex:1"><b>Заказды үн менен айтуу</b><div class="muted">«Жаңы заказ, 80 сом, 1,2 километр»</div></div>
-      <input type="checkbox" id="vc" ${voiceOn() ? "checked" : ""} style="width:24px;height:24px"></div>
+      <input type="checkbox" class="tg" id="vc" ${voiceOn() ? "checked" : ""}></div>
     <div class="vpick" id="vPick">${vpickHTML()}</div>
     <div class="sw">${yi("nav")}<div style="flex:1"><b>Навигатор</b><div class="muted" id="navNow">${esc((NAVS[navPref()] || {t:"Тандала элек"}).t)}</div></div>
       <button class="btn ghost" id="navCh" style="width:auto;margin:0;padding:10px 14px;font-size:16px">Өзгөртүү</button></div>
@@ -869,10 +869,12 @@ function cabChips() {
   const wlHTML = wl.map(w => `<a class="cl" href="${w.href}">${yi(w.ic, "s")}<span>${esc(w.t)}${w.sub ? `<small>${esc(w.sub)}</small>` : ""}</span>${w.n ? `<em class="cln">${w.n}</em>` : ""}<i>›</i></a>`).join("");
   ul.innerHTML = `<button id="dgChip" class="dgc">${yi("tools", "s")}<span>Диагностика</span><em class="${DIAG_N ? "n" : DIAG_N === 0 ? "z" : ""}">${DIAG_N ? DIAG_N : DIAG_N === 0 ? "✓" : ""}</em><i>›</i></button>` + wlHTML + warn.filter(w => has(w[2])).map(w => `<button data-cw="${w[2]}" class="w ${w[3]}">${yi(w[0], "s")}<span>${w[1]}</span><i>›</i></button>`).join("")
     + list.map(x => `<button data-cc="${x[2]}">${yi(x[0], "s")}<span>${x[1]}</span><i>›</i></button><div class="ccbody" data-cb="${x[2]}"></div>`).join("")
+    + `<button id="ccOpts">${yi("opts", "s")}<span>Тарифтер жана опциялар</span><i>›</i></button>`
     + `<button id="ccTut">${yi("info", "s")}<span>Кантип колдонуу</span><i>›</i></button>`;
   (V.querySelector(".dcab") || V.querySelector(".rolesw") || h2).after(ul);
   list.forEach(x => { const b = ul.querySelector(`[data-cb="${x[2]}"]`); x[3].forEach(e => b.appendChild(e)); });
-  ul.querySelector("#ccTut").onclick = tutOpen;   // бөлүмдөр чиптин астына көчөт
+  ul.querySelector("#ccTut").onclick = tutOpen;
+  ul.querySelector("#ccOpts").onclick = optsOpen;   // бөлүмдөр чиптин астына көчөт
   const toggle = (k, force) => {
     const btn = ul.querySelector(`[data-cc="${k}"]`); if (!btn) return;
     const y0 = btn.getBoundingClientRect().top, open = force ?? !btn.classList.contains("open");
@@ -1664,6 +1666,30 @@ function viewTopup() {
 let lastView = "";
 // Айдоочунун үйрөткүчү: катталуудан акча алганга чейин
 const DTUT = [{"i": "", "t": "Такси ТАП! менен<br>кантип акча табасыз", "c": "Катталуудан баштап жүргүнчүдөн акча алганга чейин — 18 кадамда көрсөтөбүз.", "b": null, "img": "r_car"}, {"i": "d_01_login", "t": "Кирүү", "c": "Атыңызды жана телефон номериңизди жазып, «Кирүү» баскычын басыңыз.", "b": [4.1, 93.7, 91.8, 4.4]}, {"i": "d_02_reg", "t": "Арыз толтуруу", "c": "Аты-жөнүңүздү, унаанын түсүн, маркасын жана мамлекеттик номерин жазыңыз.", "b": [4.1, 29.1, 91.8, 4.6]}, {"i": "d_03_docs", "t": "Документтер", "c": "Айдоочулук күбөлүктүн, техпаспорттун, унаанын жана селфинин сүрөтүн жүктөп, «Арызды жөнөтүү» басыңыз.", "b": [4.1, 93.8, 91.8, 4.4]}, {"i": "d_04_pending", "t": "Текшерүү", "c": "Админ документтериңизди карап чыгып, ырастайт. Адатта бир нече саат ичинде.", "b": null}, {"i": "d_05_home", "t": "Линияга чыгуу", "c": "Ырасталгандан кийин «Линияга чыгуу» баскычын басыңыз. Балансыңызда акча болушу керек.", "b": [4.1, 41.2, 91.8, 5.1]}, {"i": "d_05b_online", "t": "Заказ күтүү", "c": "Сиз линиядасыз. Экранды өчүрбөңүз — GPS иштеп турсун, заказ эң жакын айдоочуга келет.", "b": [4.1, 82.0, 91.8, 6.8]}, {"i": "d_06_offer", "t": "Жаңы заказ", "c": "Заказ келгенде баасы, аралыгы жана дареги көрүнөт. 15 секунд ичинде «АЛАМ» баскычын басыңыз.", "b": [4.1, 84.0, 91.8, 8.1]}, {"i": "d_07_go", "t": "Жүргүнчүгө баруу", "c": "«Навигатор» баскычы Яндекс же 2ГИС навигаторун ачат. Чалып же чатка жазсаңыз болот.", "b": [50.3, 78.9, 18.8, 8.6]}, {"i": "d_08_arrive", "t": "Келдим", "c": "Жүргүнчүнүн жанына жеткенде «Келдим» басыңыз — ага кабар барат.", "b": [4.1, 88.3, 91.8, 4.6]}, {"i": "d_09_wait", "t": "Жүргүнчүнү күтүү", "c": "Акысыз күтүү убактысы саналат. Жүргүнчү отургандан кийин «Сапарды баштоо» басыңыз.", "b": [4.1, 87.7, 91.8, 5.2]}, {"i": "d_10_trip", "t": "Жолдо", "c": "Б чекитке жеткенде «Сапарды бүтүрүү» баскычын басыңыз.", "b": [4.1, 93.5, 91.8, 4.6]}, {"i": "d_11_done", "t": "Акча алуу", "c": "Сапар бүткөндө экранда чоң жазылган сумманы жүргүнчүдөн накталай алыңыз. Андан кийин жүргүнчүнү баалап, «Улантуу» басыңыз.", "b": [28.5, 59.5, 43, 7]}, {"i": "d_11_done", "t": "Канча алам?", "c": "Экрандагы сумма — жүргүнчүнүн акыркы төлөмү: күтүү акысы кошулган, промокод арзандатуусу кемитилген. Андан ашык сурабаңыз.", "b": [18, 58.5, 64, 14]}, {"i": "", "img": "c_gift", "t": "Промокод болсо", "c": "Жүргүнчү промокод менен арзан төлөсө, айырманы ТАП! балансыңызга дароо кошот — сиз эч нерсе жоготпойсуз.", "b": null}, {"i": "", "img": "n_earn", "t": "Комиссия кантип алынат", "c": "Комиссияны эч кимге накталай бербейсиз — сапар бүткөндө ал балансыңыздан өзү кармалат. Ошондуктан баланста акча болушу керек.", "b": null}, {"i": "", "img": "n_help", "t": "Майда акча жана талаш", "c": "Майда акчаны алдын ала даярдап жүрүңүз. Жүргүнчү төлөбөй кетсе же талаш чыкса — «Жардам» бөлүмүнөн админге билдириңиз.", "b": null}, {"i": "d_12_earn", "t": "Киреше жана баланс", "c": "«Киреше» бөлүмүндө табышыңыз, комиссия жана таза киреше көрүнөт. Баланс азайса — толуктаңыз. Жакшы жол!", "b": [4.1, 62.5, 91.8, 15.5]}];
+// «Тарифтер жана опциялар»: айдоочу кайсы заказдарды алаарын өзү тандайт
+function optsOpen() {
+  const OPT = [
+    ["econom", '<img class="oimg" src="/static/car_sary.webp?v=4" alt="">', "Эконом", "Кадимки сапарлар"],
+    ["delivery", '<img class="oimg" src="/static/h_box.webp?v=24" alt="">', "Жеткирүү", "Буюм, документ ташуу"],
+    ["stops", '<img class="oimg" src="/static/h_map.webp?v=24" alt="">', "Бир нече дарек", "Жолдо токтоп өтүүчү сапарлар"],
+    ["comfort", '<img class="oimg" src="/static/car_kara.webp?v=4" alt="">', "Комфорт", "Жакшыраак унаалар"],
+  ];
+  const have = new Set(D.classes || []), off = new Set(D.cls_off || []);
+  const allowed = k => k === "stops" || have.has(k);
+  const row = ([k, img, t, sub]) => `<label class="orow">${img}<span class="ot"><b>${t}</b><small>${allowed(k) ? sub : (k === "comfort" ? "Жакында" : "Админ уруксат бере элек")}</small></span>
+      <input type="checkbox" class="tg" data-opt="${k}" ${allowed(k) && !off.has(k) ? "checked" : ""} ${allowed(k) ? "" : "disabled"}></label>`;
+  overlay(`<h2>Тарифтер жана опциялар</h2><p class="muted">Өчүрүлгөн түрдөгү заказдар сизге келбейт.</p>
+    <div class="opts">${OPT.map(row).join("")}</div><button class="btn ghost" id="ovlX">Жабуу</button>`);
+  document.querySelectorAll("[data-opt]").forEach(c => c.onchange = async () => {
+    const offs = [...document.querySelectorAll("[data-opt]")].filter(x => !x.disabled && !x.checked).map(x => x.dataset.opt);
+    const r = await api("/api/d/cls_off", {off: offs});
+    if (r && !r.error) { D = r; toast(c.checked ? "✓ Күйгүзүлдү" : "Өчүрүлдү — мындай заказдар келбейт", 1500); }
+    else { c.checked = !c.checked; toast("Сакталган жок, кайра аракет кылыңыз", 2000); }
+    if (!offs.length) return;
+    const on = [...document.querySelectorAll("[data-opt]")].some(x => x.checked);
+    if (!on) toast("⚠️ Баары өчүк — сизге эч бир заказ келбейт", 3000);
+  });
+}
 function tutOpen() { tutShow(DTUT, "dtutSeen"); }
 function viewHelp() {
   navOn("help");
@@ -1773,5 +1799,6 @@ async function boot() {
 boot();
 </script>
 <script src="/static/upd.js?v=1"></script>
+<script>document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("tg")) try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} });</script>
 </body>
 </html>
