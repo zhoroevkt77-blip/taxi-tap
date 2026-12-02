@@ -232,9 +232,12 @@ let baseLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 // 2ГИС картасы (жүргүнчүлөр үчүн): сервер уруксат берсе — плиткалар биздин сервер аркылуу келет, лимит бүтсө OSM'ге өтөт
 fetch("/api/mapcfg").then(x => x.json()).then(c => {
   if (c.p !== "2gis") return;
-  const g = L.tileLayer("/tiles/2gis/{z}/{x}/{y}.png", {maxZoom:19, maxNativeZoom:18, attribution:"© 2ГИС",
-    updateWhenIdle:false, updateWhenZooming:false, keepBuffer:4});   // жылдырып жатканда эле жүктөлсүн (телефондо токтогонду күтпөйт)
-  g.addTo(map); g.bringToBack(); map.removeLayer(baseLayer); baseLayer = g;
+  // Аралаш карта: алыстан (≤15) — бекер OSM, жакындатканда (16+: үйлөр, номерлер) — 2ГИС. Акы төлөнгөн плиткалар ~эки эсе аз.
+  const Z2 = 16;
+  const g = L.tileLayer("/tiles/2gis/{z}/{x}/{y}.png", {minZoom:Z2, maxZoom:19, maxNativeZoom:18, attribution:"© 2ГИС",
+    updateWhenIdle:false, updateWhenZooming:false, keepBuffer:2});
+  const o = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:Z2 - 1, attribution:"© OpenStreetMap"});
+  map.removeLayer(baseLayer); o.addTo(map); g.addTo(map); o.bringToBack(); baseLayer = g;
 }).catch(() => {});
 
 const icon = (cls, txt) => { const ab = txt === "А" || txt === "Б", z = ab ? 46 : 30;
