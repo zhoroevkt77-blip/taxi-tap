@@ -7,7 +7,7 @@
   const RE = new RegExp("(" + keys.map(esc).join("|") + ")\uFE0F?", "gu");
   const SKIP = {SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SELECT:1, OPTION:1, TITLE:1, NOSCRIPT:1, svg:1, SVG:1, text:1};
   const st = document.createElement("style");
-  st.textContent = "img.emo{height:1.2em;width:1.2em;vertical-align:-.24em;margin:0 .04em;display:inline-block;object-fit:contain;pointer-events:none}";
+  st.textContent = "img.emo{height:1.4em;width:1.4em;vertical-align:-.32em;margin:0 .04em;display:inline-block;object-fit:contain;pointer-events:none}";
   document.head.appendChild(st);
   function fix(node) {
     const t = node.nodeValue; RE.lastIndex = 0; if (!t || !RE.test(t)) return; RE.lastIndex = 0;
