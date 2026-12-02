@@ -117,7 +117,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const api = async (p, b) => (await fetch(p, b === undefined ? {credentials:"same-origin"} :
   {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b)})).json();
-const ST = {scheduled:"Алдын ала", searching:"Изделүүдө", accepted:"Айдоочу жолдо", arrived:"Күтүүдө", in_trip:"Жолдо", completed:"Бүттү", cancelled:"Жабылды",
+const ST = {scheduled:"Алдын ала", searching:"Изделүүдө", accepted:"Айдоочу келе жатат", arrived:"Күтүүдө", in_trip:"Сапар жүрүп жатат", completed:"Бүттү", cancelled:"Жабылды",
             active:"Активдүү", pending:"Текшерүүдө", blocked:"Бөгөттөлгөн", rejected:"Четке кагылды"};
 const tag = s => `<span class="tag t-${s}">${ST[s] || s}</span>`;
 const when = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
@@ -175,7 +175,7 @@ function viewMap() {
 // ---------- ☎ Диспетчер: телефон аркылуу заказ ----------
 const DS = {p:null, d:null, pa:"", da:"", pick:null, cls:"econom", client:null, lyr:null, map:null, t:null};
 const ST_TXT = {searching:["⏳ Айдоочу изделүүдө", "#C9A03A"], accepted:["🚕 Айдоочу келе жатат", "#378ADD"], arrived:["📍 Айдоочу жетти", "#1D9E75"],
-  in_trip:["🛣 Жолдо", "#17365C"], completed:["✅ Бүттү", "#1D9E75"], cancelled:["✕ Жокко чыкты", "#D8443A"], scheduled:["🕐 Алдын ала", "#888"]};
+  in_trip:["🛣 Сапар жүрүп жатат", "#17365C"], completed:["✅ Бүттү", "#1D9E75"], cancelled:["✕ Жокко чыкты", "#D8443A"], scheduled:["🕐 Алдын ала", "#888"]};
 async function viewDisp() {
   $("#main").innerHTML = `<div class="panel"><h3>☎ Телефон аркылуу заказ</h3><div class="dsf">
       <div class="two2"><div><label>Телефон</label><input class="f" id="dsPh" inputmode="tel" placeholder="0700 123 456" autocomplete="off"></div>

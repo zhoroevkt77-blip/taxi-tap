@@ -146,6 +146,15 @@ html.uidark .cbar{background:#26262c;color:#fff}html.uidark .cbar.low{background
 .sld.lock{background:#f1f1f3;border-color:#ddd}.sld.lock .sl-k{background:#c9c9cf}.sld.lock .sl-t{color:#8a8a93;font-size:16px}
 .sld.nudge .sl-k{animation:slN .5s ease}@keyframes slN{40%{transform:translateX(26px)}}
 .sld.on.nudge .sl-k{animation:slN2 .5s ease}@keyframes slN2{40%{transform:translateX(-26px)}}
+/* «АЛАМ ›››» сүрмө */
+.accsl{display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:default}
+.accsl .as-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding-left:60px;z-index:1;pointer-events:none}
+.accsl .as-a{font-style:normal;letter-spacing:-3px;opacity:.9;animation:slA 1.2s ease-in-out infinite}
+.accsl .as-t em{font-style:normal;background:rgba(0,0,0,.18);border-radius:999px;padding:2px 10px;font-size:19px}
+.accsl .as-k{position:absolute;left:5px;top:5px;width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.25);touch-action:none;cursor:grab}
+.accsl .as-k img{width:42px;height:42px;object-fit:contain;pointer-events:none}
+.accsl.nudge .as-k{animation:slN .5s ease}
+.accsl .osurge{right:12px}
 </style>
 <link rel="stylesheet" href="/static/theme.css?v=178">
 <link rel="stylesheet" href="/static/dark.css?v=21">
@@ -1227,7 +1236,8 @@ function showOffer() {
       ${o.p_addr || o.d_addr ? `<div class="muted">${esc(o.p_addr || "")}${o.d_addr ? " → " + esc(o.d_addr) : ""}</div>` : ""}
       ${o.discount ? `<div class="muted">🎁 Жүргүнчү ${o.price - Math.round(o.discount)} с төлөйт, +${Math.round(o.discount)} с балансыңызга</div>` : ""}
       ${o.note ? `<div class="muted">📝 ${esc(o.note)}</div>` : ""}</div></div>
-    <button class="accbig" id="acc"><i id="accBar" style="width:${frac * 100}%"></i><span>АЛАМ <em id="oLeft">${o.left}</em></span>${sk ? `<b class="osurge">⚡×${sk.toFixed(1)}</b>` : ""}</button>
+    <div class="accbig accsl" id="acc"><i id="accBar" style="width:${frac * 100}%"></i><span class="as-t">АЛАМ<i class="as-a">›››</i><em id="oLeft">${o.left}</em></span>${sk ? `<b class="osurge">⚡×${sk.toFixed(1)}</b>` : ""}
+      <b class="as-k"><img src="/static/n_go_on.webp?v=1" alt=""></b></div>
     <button class="btn ghost" id="dec">Жок</button>`;
   const tickBar = () => { const b = $("#accBar"); if (!b || lastOffer !== o.id) return;
     const left = Math.max(0, (OFF_END - Date.now()) / 1000); b.style.width = (100 * left / OFF_TOT) + "%"; $("#oLeft").textContent = Math.ceil(left);
@@ -1235,8 +1245,20 @@ function showOffer() {
   requestAnimationFrame(tickBar);
   const accept = async () => { D = await api("/api/d/accept", {id:o.id}); box.classList.add("hide"); say("");
     if (D.error === "too_late") alert("Кечигип калдыңыз — заказ башка айдоочуга кетти."); lastOffer = null; show(); };
-  $("#acc").onclick = () => { const b = $("#acc"); if (b.disabled) return; b.disabled = true; b.classList.add("ok");
-    clearInterval(RING); RING = null; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} accept(); };
+  // «АЛАМ» — оңго сүрүп кабыл алуу (кокус басылбайт)
+  (() => { const el = $("#acc"), k = el.querySelector(".as-k"), t = el.querySelector(".as-t"); let x0 = null, moved = false, done = false;
+    const max = () => el.clientWidth - k.offsetWidth - 8;
+    const place = x => { k.style.transform = `translateX(${x}px)`; t.style.opacity = String(Math.max(0, 1 - x / (max() * .7))); };
+    const home = () => { k.style.transition = "transform .25s ease"; place(0); setTimeout(() => k.style.transition = "", 260); };
+    k.addEventListener("pointerdown", e => { if (done) return; x0 = e.clientX; moved = false; k.setPointerCapture(e.pointerId); });
+    k.addEventListener("pointermove", e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; place(Math.max(0, Math.min(max(), dx))); });
+    k.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+      if (!moved || dx < max() * .75) { home(); if (!moved) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); toast("Оңго сүрүңүз →", 1200); } return; }
+      done = true; k.style.transition = "transform .12s ease"; place(max()); el.classList.add("ok");
+      clearInterval(RING); RING = null; try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (er) {} accept(); });
+    k.addEventListener("pointercancel", () => { x0 = null; home(); });
+    el.addEventListener("click", e => { if (e.target.closest(".as-k")) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); toast("Оңго сүрүңүз →", 1200); });
+  })();
   $("#dec").onclick = async () => { say(""); clearInterval(RING); RING = null; D = await api("/api/d/decline", {id:o.id}); box.classList.add("hide"); lastOffer = null; show(); };
 }
 // Сүрүп кабыл алуу: кокус басылып кетпейт
@@ -1755,7 +1777,7 @@ function viewTopup() {
 
 let lastView = "";
 // Айдоочунун үйрөткүчү: катталуудан акча алганга чейин
-const DTUT = [{"i": "", "t": "Такси ТАП! менен<br>кантип акча табасыз", "c": "Катталуудан баштап жүргүнчүдөн акча алганга чейин — 18 кадамда көрсөтөбүз.", "b": null, "img": "r_car"}, {"i": "d_01_login", "t": "Кирүү", "c": "Атыңызды жана телефон номериңизди жазып, «Кирүү» баскычын басыңыз.", "b": [4.1, 93.7, 91.8, 4.4]}, {"i": "d_02_reg", "t": "Арыз толтуруу", "c": "Аты-жөнүңүздү, унаанын түсүн, маркасын жана мамлекеттик номерин жазыңыз.", "b": [4.1, 29.1, 91.8, 4.6]}, {"i": "d_03_docs", "t": "Документтер", "c": "Айдоочулук күбөлүктүн, техпаспорттун, унаанын жана селфинин сүрөтүн жүктөп, «Арызды жөнөтүү» басыңыз.", "b": [4.1, 93.8, 91.8, 4.4]}, {"i": "d_04_pending", "t": "Текшерүү", "c": "Админ документтериңизди карап чыгып, ырастайт. Адатта бир нече саат ичинде.", "b": null}, {"i": "d_05_home", "t": "Линияга чыгуу", "c": "Ырасталгандан кийин «Линияга чыгуу» баскычын басыңыз. Балансыңызда акча болушу керек.", "b": [4.1, 41.2, 91.8, 5.1]}, {"i": "d_05b_online", "t": "Заказ күтүү", "c": "Сиз линиядасыз. Экранды өчүрбөңүз — GPS иштеп турсун, заказ эң жакын айдоочуга келет.", "b": [4.1, 82.0, 91.8, 6.8]}, {"i": "d_06_offer", "t": "Жаңы заказ", "c": "Заказ келгенде баасы, аралыгы жана дареги көрүнөт. 15 секунд ичинде «АЛАМ» баскычын басыңыз.", "b": [4.1, 84.0, 91.8, 8.1]}, {"i": "d_07_go", "t": "Жүргүнчүгө баруу", "c": "«Навигатор» баскычы Яндекс же 2ГИС навигаторун ачат. Чалып же чатка жазсаңыз болот.", "b": [50.3, 78.9, 18.8, 8.6]}, {"i": "d_08_arrive", "t": "Келдим", "c": "Жүргүнчүнүн жанына жеткенде «Келдим» басыңыз — ага кабар барат.", "b": [4.1, 88.3, 91.8, 4.6]}, {"i": "d_09_wait", "t": "Жүргүнчүнү күтүү", "c": "Акысыз күтүү убактысы саналат. Жүргүнчү отургандан кийин «Сапарды баштоо» басыңыз.", "b": [4.1, 87.7, 91.8, 5.2]}, {"i": "d_10_trip", "t": "Жолдо", "c": "Б чекитке жеткенде «Сапарды бүтүрүү» баскычын басыңыз.", "b": [4.1, 93.5, 91.8, 4.6]}, {"i": "d_11_done", "t": "Акча алуу", "c": "Сапар бүткөндө экранда чоң жазылган сумманы жүргүнчүдөн накталай алыңыз. Андан кийин жүргүнчүнү баалап, «Улантуу» басыңыз.", "b": [28.5, 59.5, 43, 7]}, {"i": "d_11_done", "t": "Канча алам?", "c": "Экрандагы сумма — жүргүнчүнүн акыркы төлөмү: күтүү акысы кошулган, промокод арзандатуусу кемитилген. Андан ашык сурабаңыз.", "b": [18, 58.5, 64, 14]}, {"i": "", "img": "c_gift", "t": "Промокод болсо", "c": "Жүргүнчү промокод менен арзан төлөсө, айырманы ТАП! балансыңызга дароо кошот — сиз эч нерсе жоготпойсуз.", "b": null}, {"i": "", "img": "n_earn", "t": "Комиссия кантип алынат", "c": "Комиссияны эч кимге накталай бербейсиз — сапар бүткөндө ал балансыңыздан өзү кармалат. Ошондуктан баланста акча болушу керек.", "b": null}, {"i": "", "img": "n_help", "t": "Майда акча жана талаш", "c": "Майда акчаны алдын ала даярдап жүрүңүз. Жүргүнчү төлөбөй кетсе же талаш чыкса — «Жардам» бөлүмүнөн админге билдириңиз.", "b": null}, {"i": "d_12_earn", "t": "Киреше жана баланс", "c": "«Киреше» бөлүмүндө табышыңыз, комиссия жана таза киреше көрүнөт. Баланс азайса — толуктаңыз. Жакшы жол!", "b": [4.1, 62.5, 91.8, 15.5]}];
+const DTUT = [{"i": "", "t": "Такси ТАП! менен<br>кантип акча табасыз", "c": "Катталуудан баштап жүргүнчүдөн акча алганга чейин — 18 кадамда көрсөтөбүз.", "b": null, "img": "r_car"}, {"i": "d_01_login", "t": "Кирүү", "c": "Атыңызды жана телефон номериңизди жазып, «Кирүү» баскычын басыңыз.", "b": [4.1, 93.7, 91.8, 4.4]}, {"i": "d_02_reg", "t": "Арыз толтуруу", "c": "Аты-жөнүңүздү, унаанын түсүн, маркасын жана мамлекеттик номерин жазыңыз.", "b": [4.1, 29.1, 91.8, 4.6]}, {"i": "d_03_docs", "t": "Документтер", "c": "Айдоочулук күбөлүктүн, техпаспорттун, унаанын жана селфинин сүрөтүн жүктөп, «Арызды жөнөтүү» басыңыз.", "b": [4.1, 93.8, 91.8, 4.4]}, {"i": "d_04_pending", "t": "Текшерүү", "c": "Админ документтериңизди карап чыгып, ырастайт. Адатта бир нече саат ичинде.", "b": null}, {"i": "d_05_home", "t": "Линияга чыгуу", "c": "Ырасталгандан кийин «Линияга чыгуу» баскычын басыңыз. Балансыңызда акча болушу керек.", "b": [4.1, 41.2, 91.8, 5.1]}, {"i": "d_05b_online", "t": "Заказ күтүү", "c": "Сиз линиядасыз. Экранды өчүрбөңүз — GPS иштеп турсун, заказ эң жакын айдоочуга келет.", "b": [4.1, 82.0, 91.8, 6.8]}, {"i": "d_06_offer", "t": "Жаңы заказ", "c": "Заказ келгенде баасы, аралыгы жана дареги көрүнөт. 15 секунд ичинде «АЛАМ» баскычын басыңыз.", "b": [4.1, 84.0, 91.8, 8.1]}, {"i": "d_07_go", "t": "Жүргүнчүгө баруу", "c": "«Навигатор» баскычы Яндекс же 2ГИС навигаторун ачат. Чалып же чатка жазсаңыз болот.", "b": [50.3, 78.9, 18.8, 8.6]}, {"i": "d_08_arrive", "t": "Келдим", "c": "Жүргүнчүнүн жанына жеткенде «Келдим» басыңыз — ага кабар барат.", "b": [4.1, 88.3, 91.8, 4.6]}, {"i": "d_09_wait", "t": "Жүргүнчүнү күтүү", "c": "Акысыз күтүү убактысы саналат. Жүргүнчү отургандан кийин «Сапарды баштоо» басыңыз.", "b": [4.1, 87.7, 91.8, 5.2]}, {"i": "d_10_trip", "t": "Сапар жүрүп жатат", "c": "Б чекитке жеткенде «Сапарды бүтүрүү» баскычын басыңыз.", "b": [4.1, 93.5, 91.8, 4.6]}, {"i": "d_11_done", "t": "Акча алуу", "c": "Сапар бүткөндө экранда чоң жазылган сумманы жүргүнчүдөн накталай алыңыз. Андан кийин жүргүнчүнү баалап, «Улантуу» басыңыз.", "b": [28.5, 59.5, 43, 7]}, {"i": "d_11_done", "t": "Канча алам?", "c": "Экрандагы сумма — жүргүнчүнүн акыркы төлөмү: күтүү акысы кошулган, промокод арзандатуусу кемитилген. Андан ашык сурабаңыз.", "b": [18, 58.5, 64, 14]}, {"i": "", "img": "c_gift", "t": "Промокод болсо", "c": "Жүргүнчү промокод менен арзан төлөсө, айырманы ТАП! балансыңызга дароо кошот — сиз эч нерсе жоготпойсуз.", "b": null}, {"i": "", "img": "n_earn", "t": "Комиссия кантип алынат", "c": "Комиссияны эч кимге накталай бербейсиз — сапар бүткөндө ал балансыңыздан өзү кармалат. Ошондуктан баланста акча болушу керек.", "b": null}, {"i": "", "img": "n_help", "t": "Майда акча жана талаш", "c": "Майда акчаны алдын ала даярдап жүрүңүз. Жүргүнчү төлөбөй кетсе же талаш чыкса — «Жардам» бөлүмүнөн админге билдириңиз.", "b": null}, {"i": "d_12_earn", "t": "Киреше жана баланс", "c": "«Киреше» бөлүмүндө табышыңыз, комиссия жана таза киреше көрүнөт. Баланс азайса — толуктаңыз. Жакшы жол!", "b": [4.1, 62.5, 91.8, 15.5]}];
 // «Тарифтер жана опциялар»: айдоочу кайсы заказдарды алаарын өзү тандайт
 function optsOpen() {
   const OPT = [

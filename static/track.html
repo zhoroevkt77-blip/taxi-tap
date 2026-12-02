@@ -40,7 +40,7 @@ map.attributionControl && map.attributionControl.setPrefix(false);
 const ic = (c, t) => L.divIcon({className:"", html:`<div class="carm ${c}">${t}</div>`, iconSize:[30,30], iconAnchor:[15,15]});
 let car = null, drawn = false, timer = null;
 const TITLE = {searching:"Айдоочу изделүүдө", scheduled:"Алдын ала заказ", accepted:"Айдоочу жолдо", arrived:"Айдоочу күтүп турат",
-               in_trip:"Жолдо", completed:"Сапар бүттү ✅", cancelled:"Заказ жокко чыгарылды"};
+               in_trip:"Сапар жүрүп жатат", completed:"Сапар бүттү ✅", cancelled:"Заказ жокко чыгарылды"};
 async function load() {
   let r;
   try { const x = await fetch("/api/track?t=" + encodeURIComponent(tok)); r = await x.json(); } catch (e) { return; }
