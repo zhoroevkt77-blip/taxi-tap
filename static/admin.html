@@ -88,7 +88,8 @@ td input.f{padding:7px 8px;max-width:90px;min-width:58px}
 .rflt{padding:12px}.rchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.rc{flex:none;border:1.5px solid #f0d36b;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;white-space:nowrap}
 .rc.on{background:linear-gradient(180deg,#ffd84a,#ffc400);border-color:#ffc400}.rpick{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.rpick label{display:flex;flex-direction:column;font-size:14px;color:#666;gap:3px}
 .rpick input{font:inherit;padding:8px;border:1.5px solid #ddd;border-radius:12px}.rsel{display:flex;gap:8px;margin-top:10px}.rsel select{flex:1;font:inherit;padding:9px;border:1.5px solid #ddd;border-radius:12px;background:#fff}
-.rsum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.rsum div{background:#fffaf0;border:1px solid #ffe8a3;border-radius:12px;padding:8px 4px;text-align:center}.rsum b{display:block;font-size:16.5px}.rsum small{color:#888;font-size:12.5px}
+.rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.rsum div{background:#fffaf0;border:1px solid #ffe8a3;border-radius:12px;padding:8px 4px;text-align:center}.rsum b{display:block;font-size:16.5px}.rsum small{color:#888;font-size:12.5px}
+.card.ctx{background:#f3f6ff}.card.cin{background:#f1fbf4}
 </style>
 <link rel="stylesheet" href="/static/theme.css?v=178">
 </head>
@@ -428,17 +429,18 @@ async function viewRides() {
   const list = rides.filter(r => (!RF.city || r.city === RF.city) && (!RF.st || (RF.st === "act" ? !["completed", "cancelled"].includes(r.status) : r.status === RF.st)));
   const done = list.filter(r => r.status === "completed"), canc = list.filter(r => r.status === "cancelled");
   const sum = done.reduce((a, r) => a + (+r.price || 0), 0), fee = done.reduce((a, r) => a + (+r.fee || 0), 0);
-  const n = v => Math.round(v).toLocaleString("ru-RU");
+  const tax = done.reduce((a, r) => a + (+r.tax || 0), 0), ins = done.reduce((a, r) => a + (+r.ins || 0), 0);
+  const n = v => Math.round(v).toLocaleString("ru-RU"), n2 = v => (+v).toLocaleString("ru-RU", {maximumFractionDigits:2});
   const P = [["today", "Бүгүн"], ["yest", "Кечээ"], ["week", "Ушул жума"], ["month", "Ушул ай"], ["all", "Баары"]];
   const groups = {}; list.forEach(r => { const d = new Date(r.created_at * 1000); const k = d.toDateString(); (groups[k] = groups[k] || {d, rs:[]}).rs.push(r); });
   const row = r => `<tr><td>${r.id}</td><td>${new Date(r.created_at * 1000).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"})}</td><td>${esc(r.city)}</td><td>${esc(r.p_name)}<div class="muted">${esc(r.p_phone)}</div></td>
-      <td>${esc(r.d_name || "—")}${r.d_away ? `<div style="color:var(--bad)">📵 ${r.d_away} мүн тиркемеде жок</div>` : ""}</td><td>${r.price ? r.price + " с" : "тариф"}</td><td>${tag(r.status)}${r.status === "cancelled" ? `<div class="muted">${r.cancel_by === "system" ? "айдоочу табылган жок" : r.cancel_by === "admin" ? "админ" : r.cancel_by === r.driver ? "айдоочу" : "жүргүнчү"}</div>` : ""}</td></tr>`;
+      <td>${esc(r.d_name || "—")}${r.d_away ? `<div style="color:var(--bad)">📵 ${r.d_away} мүн тиркемеде жок</div>` : ""}</td><td>${r.price ? r.price + " с" : "тариф"}${r.fee || r.tax || r.ins ? `<div class="muted" style="white-space:nowrap">−${n2(r.fee || 0)} ком.<br>−${n2(r.tax || 0)} салык<br>−${n2(r.ins || 0)} камсыз.</div>` : ""}</td><td>${tag(r.status)}${r.status === "cancelled" ? `<div class="muted">${r.cancel_by === "system" ? "айдоочу табылган жок" : r.cancel_by === "admin" ? "админ" : r.cancel_by === r.driver ? "айдоочу" : "жүргүнчү"}</div>` : ""}</td></tr>`;
   $("#main").innerHTML = `<div class="panel rflt"><div class="rchips">${P.map(([k, t]) => `<button class="rc${RF.p === k ? " on" : ""}" data-rp="${k}">${t}</button>`).join("")}
       <button class="rc${RF.p === "pick" ? " on" : ""}" id="rPick">📅 ${RF.p === "pick" && RF.d0 ? RF.d0.slice(8) + "." + RF.d0.slice(5, 7) + (RF.d1 && RF.d1 !== RF.d0 ? " – " + RF.d1.slice(8) + "." + RF.d1.slice(5, 7) : "") : "Күн тандоо"}</button></div>
     <div class="rpick${RF.p === "pick" ? "" : " hide"}" id="rPk"><label>Кайсы күндөн <input type="date" id="rD0" value="${RF.d0}"></label><label>Кайсы күнгө чейин <input type="date" id="rD1" value="${RF.d1}"></label><button class="btn gold" id="rGo">Көрсөтүү</button></div>
     <div class="rsel"><select id="rCity"><option value="">Бардык шаарлар</option>${cities.map(c => `<option${RF.city === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
       <select id="rSt"><option value="">Бардык абалдар</option>${[["completed", "✅ Бүттү"], ["cancelled", "✕ Жокко чыкты"], ["act", "🚕 Азыр жүрүп жатат"], ["searching", "⏳ Изделүүдө"]].map(([k, t]) => `<option value="${k}"${RF.st === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>
-    <div class="rsum"><div><b>${list.length}</b><small>сапар</small></div><div><b style="color:var(--ok)">${done.length}</b><small>бүттү</small></div><div><b style="color:var(--bad)">${canc.length}</b><small>жокко чыкты</small></div><div><b>${n(sum)} с</b><small>жалпы</small></div><div><b>${n(fee)} с</b><small>комиссия</small></div></div></div>
+    <div class="rsum"><div><b>${list.length}</b><small>сапар</small></div><div><b style="color:var(--ok)">${done.length}</b><small>бүттү</small></div><div><b style="color:var(--bad)">${canc.length}</b><small>жокко чыкты</small></div><div><b>${n(sum)} с</b><small>жалпы</small></div><div><b>${n(fee)} с</b><small>комиссия</small></div><div><b>${n2(tax)} с</b><small>🏛 салык</small></div><div><b>${n2(ins)} с</b><small>🛡 камсыз.</small></div></div></div>
     ${Object.values(groups).map(g => { const dn = g.rs.filter(r => r.status === "completed"); return `<div class="panel"><h3>${KYDAY[g.d.getDay()]}, ${g.d.getDate()}-${KYMON[g.d.getMonth()]}<span class="muted" style="font-weight:600"> · ${g.rs.length} сапар · ${n(dn.reduce((a, r) => a + (+r.price || 0), 0))} с</span></h3>
       <div class="scroll"><table><tr><th>№</th><th>Саат</th><th>Шаар</th><th>Жүргүнчү</th><th>Айдоочу</th><th>Баа</th><th>Абалы</th></tr>${g.rs.map(row).join("")}</table></div></div>`; }).join("")}
     ${list.length ? "" : `<div class="panel"><div class="empty">Бул мезгилде сапар жок.</div></div>`}`;
@@ -709,7 +711,7 @@ async function dfinDriver(el) {          // бир айдоочунун 4 мез
 }
 async function viewFinance() {
   const F = await api("/api/a/finance"), c = F.config, T = F.totals;
-  const money = v => (v || 0).toLocaleString("ru-RU") + " с";
+  const money = v => (+(v || 0)).toLocaleString("ru-RU", {maximumFractionDigits:2}) + " с";
   const mx = Math.max(1, ...F.months.map(m => m.commission || m.gross));
   const key = F.months.some(m => m.commission) ? "commission" : "gross";
   const MN = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
@@ -730,13 +732,19 @@ async function viewFinance() {
     </div>
     <div class="cards">
       ${[["Бүгүн", "today"], ["Ушул жума", "week"], ["Ушул ай", "month"]].map(([t, k]) => `<div class="card"><span>${t}: комиссия</span><b>${money(T[k].commission)}</b>
-        <span>${T[k].rides} сапар · айдоочулар тапкан ${money(T[k].gross)}</span><span>🏛 салык ${money(T[k].tax || 0)} · 🛡 камсыздандыруу ${money(T[k].ins || 0)}</span></div>`).join("")}
+        <span>${T[k].rides} сапар · айдоочулар тапкан ${money(T[k].gross)}</span></div>`).join("")}
+    </div>
+    <div class="cards">
+      ${[["Бүгүн", "today"], ["Ушул жума", "week"], ["Ушул ай", "month"]].map(([t, k]) => `<div class="card ctx"><span>🏛 ${t}: киреше салыгы</span><b>${money(T[k].tax)}</b><span>${c.tax_pct ?? 1}% айдоочулар тапкандан</span></div>`).join("")}
+      ${[["Бүгүн", "today"], ["Ушул жума", "week"], ["Ушул ай", "month"]].map(([t, k]) => `<div class="card cin"><span>🛡 ${t}: камсыздандыруу</span><b>${money(T[k].ins)}</b><span>${c.ins_pct ?? 1}% айдоочулар тапкандан</span></div>`).join("")}
       <div class="card"><span>Ушул ай: толуктоолор</span><b>${money(T.month.topups)}</b><span>айдоочулар төлөгөн чектер</span></div>
     </div>
     <div class="panel" id="dfin"></div>
     <div class="panel"><h3>Акыркы 6 ай — ${key === "commission" ? "комиссия" : "айдоочулар тапкан (комиссия азырынча жок)"}</h3>
       <div class="bars">${F.months.map(m => `<div><b>${m[key] ? m[key].toLocaleString("ru-RU") : ""}</b>
         <i style="height:${Math.round(100 * (m[key] || 0) / mx)}%"></i>${MN[+m.month.slice(5)]}</div>`).join("")}</div>
+      <div class="scroll" style="margin-top:10px"><table><tr><th>Ай</th><th>Сапар</th><th>Комиссия</th><th>🏛 Салык</th><th>🛡 Камсыз.</th></tr>
+        ${F.months.map(m => `<tr><td>${MN[+m.month.slice(5)]}</td><td>${m.rides}</td><td>${money(m.commission)}</td><td>${money(m.tax)}</td><td>${money(m.ins)}</td></tr>`).join("")}</table></div>
       <div style="height:12px"></div></div>
     <div class="panel"><h3>🎁 Промокоддор</h3><div class="scroll"><table>
       <tr><th>Код</th><th>Арзандатуу</th><th>Шарт</th><th>Колдонулду</th><th>Чыгым</th><th>Мөөнөтү</th><th></th></tr>
@@ -755,9 +763,9 @@ async function viewFinance() {
     <div class="panel"><h3>Камдык көчүрмө</h3><div class="item"><div class="main"><span class="muted">Күн сайын 03:00дө автоматтык түрдө жасалат жана Telegram'ыңызга файл болуп келет. Азыр жүктөп алуу:</span></div>
       <a class="btn" href="/api/a/backup">💾 Жүктөп алуу</a></div></div>
     <div class="panel"><h3>Айдоочулар — ушул ай</h3><div class="scroll"><table>
-      <tr><th>Айдоочу</th><th>Сапар</th><th>Тапкан</th><th>Комиссия</th><th>Баланс</th></tr>
+      <tr><th>Айдоочу</th><th>Сапар</th><th>Тапкан</th><th>Комиссия</th><th>🏛 Салык</th><th>🛡 Камсыз.</th><th>Баланс</th></tr>
       ${F.drivers.map(d => `<tr><td>${esc(d.name)}<div class="muted">${esc(d.phone)}</div></td><td>${d.rides}</td><td>${money(d.gross)}</td>
-        <td>${money(d.commission)}</td><td style="color:${d.balance < c.min_balance ? "var(--bad)" : "inherit"}"><b>${money(d.balance)}</b></td></tr>`).join("")}
+        <td>${money(d.commission)}</td><td>${money(d.tax)}</td><td>${money(d.ins)}</td><td style="color:${d.balance < c.min_balance ? "var(--bad)" : "inherit"}"><b>${money(d.balance)}</b></td></tr>`).join("")}
     </table>${F.drivers.length ? "" : `<div class="empty">Азырынча активдүү айдоочу жок.</div>`}</div></div>`;
   const PR = F.promos || [];
   $("#pcSave").onclick = async () => {

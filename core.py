@@ -2083,7 +2083,7 @@ def _finish(rid, driver):
     cfg = finance_config()
     for kind, p in (("tax", cfg["tax_pct"]), ("ins", cfg["ins_pct"])):     # киреше салыгы, камсыздандыруу — балансынан
         if p > 0 and r["price"]:
-            v = math.floor(r["price"] * p / 100.0 + 0.5)
+            v = round(r["price"] * p / 100.0, 2)        # тыйынга чейин так (39 с × 1% = 0.39 с)
             if v > 0:
                 add_tx(driver, -v, kind, ride_id=rid)
 
@@ -2974,7 +2974,9 @@ def admin_rides(limit=60, t0=None, t1=None):
         where, args = "WHERE r.created_at>=? AND r.created_at<? ", [t0, t1]
     rows = query("SELECT r.id, r.status, r.city, r.price, r.dist_km, r.created_at, r.cancel_by, "
                  "r.driver, p.name AS p_name, p.phone AS p_phone, du.name AS d_name, "
-                 "(SELECT -SUM(amount) FROM balance_tx t WHERE t.ride_id=r.id AND t.kind='commission') AS fee "
+                 "(SELECT -SUM(amount) FROM balance_tx t WHERE t.ride_id=r.id AND t.kind='commission') AS fee, "
+                 "(SELECT -SUM(amount) FROM balance_tx t WHERE t.ride_id=r.id AND t.kind='tax') AS tax, "
+                 "(SELECT -SUM(amount) FROM balance_tx t WHERE t.ride_id=r.id AND t.kind='ins') AS ins "
                  "FROM rides r LEFT JOIN users p ON p.uid=r.passenger "
                  "LEFT JOIN users du ON du.uid=r.driver " + where + "ORDER BY r.id DESC LIMIT ?",
                  tuple(args + [limit]), "all")
@@ -3137,9 +3139,9 @@ def driver_finance(uid):
         n, gross = _ride_sum(since, uid)
         fee = -_tx_sum("commission", since, uid)
         bonus = max(0.0, _tx_sum("promo", since, uid))
-        tax, ins = round(-_tx_sum("tax", since, uid)), round(-_tx_sum("ins", since, uid))
+        tax, ins = round(-_tx_sum("tax", since, uid), 2), round(-_tx_sum("ins", since, uid), 2)
         out[k] = {"rides": n, "gross": int(gross), "fee": round(fee), "bonus": round(bonus),
-                  "tax": tax, "ins": ins, "net": int(gross - fee + bonus), "clean": int(gross - fee - tax - ins + bonus),
+                  "tax": tax, "ins": ins, "net": int(gross - fee + bonus), "clean": round(gross - fee - tax - ins + bonus, 2),
                   "online_sec": round(online_sec(uid, since))}
     out["pct"] = {"fee": commission_pct(), "tax": cfg["tax_pct"], "ins": cfg["ins_pct"]}
     return out
@@ -3213,10 +3215,10 @@ def drivers_fin(period="month"):
         u = get_user(d["uid"]) or {}
         r, x = rides.get(d["uid"]) or {}, tx.get(d["uid"], {})
         g = round(float(r.get("s") or 0))
-        fee, tax, ins, bonus = round(-x.get("commission", 0)), round(-x.get("tax", 0)), round(-x.get("ins", 0)), round(max(0, x.get("promo", 0)))
+        fee, tax, ins, bonus = round(-x.get("commission", 0)), round(-x.get("tax", 0), 2), round(-x.get("ins", 0), 2), round(max(0, x.get("promo", 0)))
         rows.append({"uid": d["uid"], "name": u.get("name") or "", "phone": u.get("phone") or "", "plate": d.get("car_plate") or "",
                      "rides": int(r.get("n") or 0), "gross": g, "fee": fee, "tax": tax, "ins": ins, "bonus": bonus,
-                     "clean": g - fee - tax - ins + bonus})
+                     "clean": round(g - fee - tax - ins + bonus, 2)})
     rows.sort(key=lambda z: (-z["gross"], z["name"]))
     tot = {k: sum(z[k] for z in rows) for k in ("rides", "gross", "fee", "tax", "ins", "bonus", "clean")}
     return {"period": period, "rows": rows, "total": tot}
@@ -3237,7 +3239,7 @@ def admin_finance():
         n, gross = _ride_sum(since)
         totals[k] = {"rides": n, "gross": int(gross),
                      "commission": round(-_tx_sum("commission", since)),
-                     "tax": round(-_tx_sum("tax", since)), "ins": round(-_tx_sum("ins", since)),
+                     "tax": round(-_tx_sum("tax", since), 2), "ins": round(-_tx_sum("ins", since), 2),
                      "topups": round(_tx_sum("topup", since))}
     # акыркы 6 ай (Бишкек убактысы менен)
     months = []
@@ -3250,10 +3252,11 @@ def admin_finance():
         end = calendar.timegm((ny, nm, 1, 0, 0, 0)) - TZ
         r = query("SELECT COUNT(*) AS n, COALESCE(SUM(price),0) AS s FROM rides WHERE status='completed' "
                   "AND completed_at>=? AND completed_at<?", (start, end), "one")
-        c = query("SELECT COALESCE(SUM(-amount),0) AS s FROM balance_tx WHERE kind='commission' "
-                  "AND status='done' AND at>=? AND at<?", (start, end), "one")
+        c = {x["kind"]: float(x["s"] or 0) for x in query(
+            "SELECT kind, COALESCE(SUM(-amount),0) AS s FROM balance_tx WHERE kind IN ('commission','tax','ins') "
+            "AND status='done' AND at>=? AND at<? GROUP BY kind", (start, end), "all")}
         months.append({"month": "%d-%02d" % (y, m), "rides": int(r["n"]), "gross": int(r["s"] or 0),
-                       "commission": round(c["s"] or 0)})
+                       "commission": round(c.get("commission", 0)), "tax": round(c.get("tax", 0), 2), "ins": round(c.get("ins", 0), 2)})
         y, m = (y - (m == 1), (m - 2) % 12 + 1)
     months.reverse()
     drivers = []
@@ -3262,7 +3265,8 @@ def admin_finance():
         n, gross = _ride_sum(ps["month"], d["uid"])
         drivers.append({"uid": d["uid"], "name": d["name"], "phone": d["phone"], "status": d["status"],
                         "balance": round(d["balance"] or 0), "rides": n, "gross": int(gross),
-                        "commission": round(-_tx_sum("commission", ps["month"], d["uid"]))})
+                        "commission": round(-_tx_sum("commission", ps["month"], d["uid"])),
+                        "tax": round(-_tx_sum("tax", ps["month"], d["uid"]), 2), "ins": round(-_tx_sum("ins", ps["month"], d["uid"]), 2)})
     drivers.sort(key=lambda x: (-x["gross"], x["name"] or ""))
     return {"config": finance_config(), "mode": finance_mode_text(), "pct_now": commission_pct(),
             "totals": totals, "months": months, "drivers": drivers, "promos": list_promos()}
