@@ -219,7 +219,7 @@ function linksHTML(bot) {
     <button class="lnk-b" data-copy="${url}">📋</button><button class="lnk-b" data-share="${url}" data-title="${title}">📤</button></div>`;
   return `<div class="lnks"><h3 style="margin:4px 0 8px">🔗 Такси ТАП! шилтемелери</h3>
     ${row("p", '<img class="lki" src="/static/r_bag.webp?v=24" alt="">', "Жүргүнчүлөр үчүн", o + "/", "Таксини ушул жерден чакырышат")}
-    ${row("d", '<img class="lki rc" src="/static/r_car.webp?v=25" alt="">', "Айдоочулар үчүн", o + "/driver", "Айдоочу болуп катталуу")}
+    ${row("d", '<img class="lki rc" src="/static/r_car.webp?v=26" alt="">', "Айдоочулар үчүн", o + "/driver", "Айдоочу болуп катталуу")}
     <p class="muted" style="margin:6px 0 0">📋 — көчүрүү, 📤 — WhatsApp, Telegram аркылуу жөнөтүү.</p></div>`;
 }
 function bindLinks() {
