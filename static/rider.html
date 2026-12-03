@@ -685,7 +685,7 @@ function drawer(open) {
   d.innerHTML = `<div class="drw-dim"></div><div class="drw-p"><button class="drw-me" data-dk="cab"><span class="drw-av">${ME_AV ? `<img src="${esc(ME_AV)}" alt="">` : "👤"}</span><span><b id="drwNm">Менин кабинетим</b><small>Профиль, сүрөт</small></span></button>
     <div class="drw-l">${it("qH", "c_trips", "Сапарларым")}${it("qA", "c_addr", "Тандалган даректер")}${it("cPay", "c_card", "Төлөм ыкмасы", "Накталай")}${it("cPromo", "c_gift", "Промокод")}${it("cSafe", "c_shield", "Коопсуздук")}
       <a href="${ME_BOT ? "https://t.me/" + ME_BOT : "/terms"}" target="_blank"><img src="/static/n_help.webp?v=24" alt=""><span>Колдоо</span></a>${it("tut", "c_book", "Кантип колдонуу", "11 кадамдык көрсөтмө")}${it("qS", "c_set", "Жөндөөлөр")}
-      <a class="y" href="/driver"><img src="/static/r_car.webp?v=24" alt=""><span>Айдоочу болуу</span></a></div>
+      <a class="y" href="/driver"><img src="/static/r_car.webp?v=25" alt=""><span>Айдоочу болуу</span></a></div>
     <a class="drw-ver" href="/terms">Колдонмо тууралуу · шарттар</a></div>`;
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
   d.querySelector(".drw-dim").onclick = () => drawer(false);
@@ -922,7 +922,7 @@ async function viewQuote() {
   // Жеткирүү өчүк болсо — үнсүз таксиге которбой, ачык айтабыз
   if (S.cls === "delivery" && !q.classes.some(c => c.id === "delivery" && !c.off)) {
     render(`<h2>📦 Жеткирүү азыр иштебейт</h2><p class="muted">Бул аймакта жеткирүү кызматы азырынча өчүк. Такси чакырсаңыз болот.</p>
-      <button class="btn main" id="dTaxi" style="display:flex;align-items:center;justify-content:center;gap:10px"><img src="/static/r_car.webp?v=24" alt="" style="height:30px;width:auto">Такси чакыруу</button><button class="btn bk" id="back">‹ Артка</button>`);
+      <button class="btn main" id="dTaxi" style="display:flex;align-items:center;justify-content:center;gap:10px"><img src="/static/r_car.webp?v=25" alt="" style="height:30px;width:auto">Такси чакыруу</button><button class="btn bk" id="back">‹ Артка</button>`);
     $("#dTaxi").onclick = () => { S.cls = "econom"; viewQuote(); }; $("#back").onclick = () => viewIdle({keep:true}); return;
   }
   if (!q.classes.some(c => c.id === S.cls && !c.off)) S.cls = q.classes.find(c => !c.off).id;
@@ -976,7 +976,7 @@ async function viewQuote() {
       <label>Алуучунун номери *</label><input class="f" id="dPh" placeholder="0700 123 456" inputmode="tel" value="${esc(S.dPh || "")}">
       <p class="muted">💵 Төлөм накталай — буюмду бергенде айдоочуга төлөйсүз. Айдоочу жеткирерде алуучуга чалат.</p>
       <p class="muted dban">⛔ Акча, баалуу буюм, тирүү жаныбар жана коркунучтуу буюмдар жеткирилбейт.</p></div>
-      <button class="dtaxi" id="toTaxi"><img src="/static/r_car.webp?v=24" alt="" style="height:22px;width:auto;vertical-align:-4px;margin-right:6px">Жеткирүү эмес, такси керек</button>` : "";
+      <button class="dtaxi" id="toTaxi"><img src="/static/r_car.webp?v=25" alt="" style="height:22px;width:auto;vertical-align:-4px;margin-right:6px">Жеткирүү эмес, такси керек</button>` : "";
     if (del) document.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { S.dSize = b.dataset.sz; paint(); });
     if (del) { $("#toTaxi").onclick = () => { S.cls = "econom"; viewQuote(); };
       $("#dWhat").oninput = e => S.dWhat = e.target.value; $("#dPh").oninput = e => S.dPh = e.target.value; $("#dNm").oninput = e => S.dNm = e.target.value; }
@@ -1220,7 +1220,7 @@ function askCancel(r) {
   });
 }
 function confirmOut() {
-  if (S.ride) return sheetBox(`<div class="lgx"><div class="lg-ic" style="background:#fff6dd"><img src="/static/r_car.webp?v=24" alt="" style="width:56px"></div><h2>Азыр чыгууга болбойт</h2>
+  if (S.ride) return sheetBox(`<div class="lgx"><div class="lg-ic" style="background:#fff6dd"><img src="/static/r_car.webp?v=25" alt="" style="width:56px"></div><h2>Азыр чыгууга болбойт</h2>
       <p class="muted">Сизде жүрүп жаткан сапар бар. Адегенде сапарды бүтүрүңүз же жокко чыгарыңыз.</p>
       <button class="btn main" id="lgBack">Сапарга кайтуу</button></div>`, () => { $("#lgBack").onclick = () => { closeBox(); viewRide(); }; });
   sheetBox(`<div class="lgx"><div class="lg-ic">🚪</div><h2>Аккаунттан чыгасызбы?</h2>
@@ -1362,7 +1362,7 @@ async function viewCabinet() {
   let promo = ""; try { promo = localStorage.getItem("promoPre") || ""; } catch (e) {}
   render(""); homeOn(true);
   $("#home").innerHTML = `<button class="cab-back" id="cabBack">‹ Картага</button><div class="rolesw"><span class="r y on"><img src="/static/r_bag.webp?v=24" alt="">Жүргүнчү болуу<i>✓</i></span>
-      <a href="/driver" class="r g"><img src="/static/r_car.webp?v=24" alt="">Айдоочу болуу${me.driver ? "" : " →"}</a></div>
+      <a href="/driver" class="r g"><img src="/static/r_car.webp?v=25" alt="">Айдоочу болуу${me.driver ? "" : " →"}</a></div>
     <div class="cab2">
       <button class="cab-av" id="avBox">${me.avatar ? `<img src="${esc(me.avatar)}" alt="">` : esc((me.name || "?")[0].toUpperCase())}<span class="cab-cam">📷</span></button>
       <input type="file" accept="image/*" capture="user" id="avCam" hidden><input type="file" accept="image/*" id="avGal" hidden>
@@ -1474,7 +1474,7 @@ function viewRole(name) {
   homeOn(true);
   $("#home").innerHTML = `<div class="rolepick"><h1 class="st-h">Кош келиңиз${name ? ", " + esc(name) : ""}!<br>Кантип колдоносуз?</h1>
     <button class="rpc y" data-as="rider"><img src="/static/r_bag.webp?v=24" alt=""><span><b>Жүргүнчү катары</b><small>Такси чакырам, буюм жөнөтөм</small></span><em>›</em></button>
-    <button class="rpc" data-as="driver"><img src="/static/r_car.webp?v=24" alt=""><span><b>Айдоочу катары</b><small>Заказ алып, акча табам</small></span><em>›</em></button>
+    <button class="rpc" data-as="driver"><img src="/static/r_car.webp?v=25" alt=""><span><b>Айдоочу катары</b><small>Заказ алып, акча табам</small></span><em>›</em></button>
     <p class="muted" style="text-align:center;margin-top:14px">Кийин кабинеттен алмаштырсаңыз болот</p></div>`;
   $("#home").querySelectorAll("[data-as]").forEach(b => b.onclick = async () => {
     b.disabled = true; await api("/api/role", {as:b.dataset.as});
@@ -1506,7 +1506,7 @@ function tripSvg(r) {
     <circle cx="${B[0]}" cy="${B[1] + 8}" r="5" class="pb"/></svg>`;
 }
 // Айдоочу/парк ээси гана көрөт — кичине баскыч (жүргүнчүлөргө — кабинетте «Таксиде иштөө»)
-const rolePill = () => ME_ROLE.driver ? `<a class="rpill" href="/driver" aria-label="Айдоочу режимине өтүү"><img src="/static/r_car.webp?v=24" alt=""><span class="t">Айдоочуга<br>өтүү</span></a>`
+const rolePill = () => ME_ROLE.driver ? `<a class="rpill" href="/driver" aria-label="Айдоочу режимине өтүү"><img src="/static/r_car.webp?v=25" alt=""><span class="t">Айдоочуга<br>өтүү</span></a>`
   : ME_ROLE.park ? `<a class="rpill" href="/park"><span>🏢</span><span class="t">Паркка<br>өтүү</span></a>` : "";
 async function boot() {
   const me = await api("/api/me"); ME_ROLE = {park:me.park, driver:me.driver, admin:me.admin};
