@@ -158,7 +158,7 @@ html.uidark .cbar{background:#26262c;color:#fff}html.uidark .cbar.low{background
 .accsl .osurge{right:12px}
 /* Айдоочунун башкы бети: машина + аты; жөндөөлөр бир топто (жүргүнчүнүкүндөй) */
 .dhero{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.dhero img{width:118px;height:70px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
-.dhero h2{margin:0 0 2px;font-size:22px}.dhero p{margin:0;line-height:1.35}.dplate{display:inline-block;margin-top:3px;border:2px solid #16161a;border-radius:6px;padding:0 6px;font-size:14px;letter-spacing:.5px;color:#16161a;background:#fff}
+.dhero h2{margin:0 0 2px;font-size:22px}.dpl{margin-top:5px}.dhero p{margin:0;line-height:1.35}.dplate{display:inline-block;margin-top:3px;border:2px solid #16161a;border-radius:6px;padding:0 6px;font-size:14px;letter-spacing:.5px;color:#16161a;background:#fff}
 .dgrp{background:#f6f6f8;border-radius:18px;margin:10px 0;overflow:hidden}.dgrp .sw{margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-bottom:1px solid #ececf0;padding:13px 14px!important}
 .dgrp .sw:last-child{border-bottom:0}html.uidark .dgrp{background:#232429}html.uidark .dgrp .sw{border-color:#33343a}html.uidark .dplate{background:#1c1d22;color:#fff;border-color:#fff}
 </style>
@@ -623,7 +623,7 @@ function viewHome() {
     bindHome();
     bindSlide($("#sld"), true, goOffline);
   } else {
-    render(`<div class="dhero"><img src="/static/r_car.webp?v=26" alt=""><div><h2>Салам, ${esc(D.name || "айдоочу")}!</h2><p class="muted">${esc(carText(D.car_color, D.car_model))}<br><b class="dplate">${esc(D.car_plate)}</b></p></div></div>
+    render(`<div class="dhero"><img src="${carImg(D.car_color)}" alt=""><div><h2>Салам, ${esc(D.name || "айдоочу")}!</h2><p class="muted">${esc(carText(D.car_color, D.car_model))}</p><div class="dpl">${kgPlate(D.car_plate)}</div></div></div>
       ${low ? `<p class="err">Баланс жетишсиз — заказдар келбейт.</p>` : ""}${outHTML()}
       ${D.in_area === false && !D.area_free ? `<button class="btn go off" id="on" disabled>Аймакка киргенде линияга чыга аласыз</button>` : slideHTML(false, low)}${D.park ? `<p class="muted" style="font-size:13px;text-align:center;margin:4px 0 0">🏢 Парк сиздин линиядагы жайгашууңузду көрөт</p>` : ""}
       <div class="err" id="er"></div><div id="hot"></div>${stats}${topup}
