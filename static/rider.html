@@ -413,10 +413,7 @@ function favSave(lat, lon) {
 map.on("contextmenu", e => { if (pinActive() || S.mode === "stepB") favSave(e.latlng.lat, e.latlng.lng); });
 map.on("zoomend", favDraw);
 // Картаны басса — пин ошол жерге барат (жылдырбай эле тандаса болот)
-map.on("click", e => {
-  if (S.mode === "search") return;
-  if (pinActive()) map.panTo(e.latlng);
-});
+// Картаны басканда пин секирбейт: пин картаны манжа менен жылдырганда гана жылат
 async function onPinMoved() {
   const c = map.getCenter();
   if (S.mode === "idle" && S.fromLock) {           // дарек тизмеден тандалган — өз атын сактайбыз
