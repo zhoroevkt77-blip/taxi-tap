@@ -184,6 +184,27 @@ html.uidark .osm2g,body.dark .osm2g{filter:none}
 #favGo{border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84a,#ffc400);font:inherit;font-weight:800;font-size:15px;padding:10px 12px;white-space:nowrap}#favDel{border:0;background:#fff1f0;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none}#favX{border:0;background:#f1f1f3;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none;touch-action:manipulation}
 .fvic{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}.fvic button{width:52px;height:52px;border-radius:14px;border:2px solid #eee;background:#fff;font-size:22px;padding:0;display:grid;place-items:center;line-height:1}.fvic button.on{border-color:#ffc400;background:#fff6d6}
 .fvq{display:flex;gap:8px;margin-bottom:8px}.fvq button{flex:1;border:1.5px solid #f0d36b;background:#fff;border-radius:14px;padding:9px;font:inherit;font-weight:700}
+/* Башкы бет: Такси / Жеткирүү чоң плиткалары (үлгү: онлайн-такси макети, ТАП! түстөрү) */
+.hx-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}
+.hx-t{border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.hx-t span{width:100%;height:92px;border-radius:20px;background:#f3f3f6;display:grid;place-items:center;overflow:hidden;transition:background .2s,box-shadow .2s}
+.hx-t img{max-width:88%;max-height:80px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.hx-t b{font-size:17px;font-weight:700;color:#3a3a40}.hx-t.on span{background:#fff4c2;box-shadow:inset 0 0 0 2px #ffcc00}.hx-t.on b{color:#16161a}
+html.uidark .hx-t span{background:#2a2b31}html.uidark .hx-t.on span{background:#3a3320}html.uidark .hx-t b{color:#ddd}
+.sx-cards .sx-cd:nth-child(2){grid-column:auto!important;height:96px!important}
+.sx-cards .sx-cd:nth-child(2) img{top:8px!important;transform:none!important;height:40px!important}
+body.sxtyping .hx-top{display:none}
+/* Тариф барагы: чоң машина + аты + баа; опциялар тизмеси (үлгү: онлайн-такси макети) */
+.qhero{margin:10px 0 6px;display:flex;flex-direction:column;align-items:flex-start}
+.qhero img{height:118px;max-width:72%;object-fit:contain;margin:0 0 6px -4px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.qhero b{font-size:24px;line-height:1.1}.qhero small{color:#8a8a93;font-size:15px;margin-top:2px}
+.qh-p{font-size:26px;font-weight:800;margin-top:6px}.qh-p span{font-size:16px;font-weight:600;color:#555}
+.qopts{background:#f6f6f8;border-radius:18px;margin:10px 0 4px;overflow:hidden}
+.qo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:16.5px;padding:13px 14px;text-align:left;border-bottom:1px solid #ececf0;cursor:pointer}
+.qo:last-child{border-bottom:0}.qo span{display:block}.qo small{display:block;color:#8a8a93;font-size:13.5px;margin-top:1px}.qo img.emo{margin-right:6px}.qo em{font-style:normal;color:#b0b0b8;font-size:20px}
+html.uidark .qopts{background:#232429}html.uidark .qo{color:#eee;border-color:#33343a}
+.drw-cur{padding:10px 18px 12px;border-bottom:1px solid #f0f0f3;display:flex;flex-direction:column}.drw-cur small{color:#8a8a93;font-size:13.5px}.drw-cur b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drw-rt{color:#e0a800!important;font-weight:700}html.uidark .drw-cur{border-color:#2c2d33}html.uidark .drw-cur b{color:#eee}
 /* Кичирээк плиталар, чиптер жана эскертүү */
 .sx-cards{gap:8px!important;margin-top:10px!important}.sx-cd{height:96px!important;padding:11px 12px!important;border-radius:18px!important}
 .sx-cards .sx-cd:nth-child(3){height:72px!important}.sx-cd b{font-size:16.5px!important}.sx-cd small{font-size:13.5px!important}
@@ -582,15 +603,19 @@ function viewIdle(o) {
   const rec = [];
   if (P.home) rec.push({ico:"n_home", name:"Үй", lat:P.home.lat, lon:P.home.lon, addr:P.home.name});
   if (P.work) rec.push({ico:"ic_briefcase", name:"Иш", lat:P.work.lat, lon:P.work.lon, addr:P.work.name});
+  if (!P.home) rec.push({ico:"n_home", name:"Үй +", add:"home"});
+  if (!P.work) rec.push({ico:"ic_briefcase", name:"Иш +", add:"work"});
   (P.recent || []).slice(0, 4).forEach(r => rec.push({ico:"c_trips", name:r.name, lat:r.lat, lon:r.lon}));
   render(`<div class="sx">
+    ${S.multi ? "" : `<div class="hx-top"><button class="hx-t${S.cls === "delivery" ? "" : " on"}" id="tTaxi"><span><img src="/static/r_car.webp?v=26" alt=""></span><b>Такси</b></button>
+      ${has("delivery") ? `<button class="hx-t${S.cls === "delivery" ? " on" : ""}" id="tDel"><span><img src="/static/h_box.webp?v=24" alt=""></span><b>Жеткирүү</b></button>` : ""}</div>`}
     <div class="sx-srch" id="hSearch"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#16161a" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="sxQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Каяктан?"><button class="sxx hide" id="sxX" aria-label="Тазалоо">✕</button><i class="sxb a" id="sxI">А</i></div>
     <div class="sx-res hide" id="sxRes"></div>
     ${S.multi ? `<div class="mbar"><span>🔁 Токтоочу жер: ${(S.stops || []).length}/${S.nStops || 1}</span>
       ${(S.stops || []).length ? `<button id="mUndo" class="ic" aria-label="Акыркысын өчүрүү">↶</button>` : ""}<button id="mX" class="ic" aria-label="Жокко чыгаруу">✕</button></div>` : ""}
     <div class="sx-ab${S.multi ? " m3" : ""}"><button id="pA"><i class="a">А</i><span>${S.multi ? "А точка" : S.cls === "delivery" ? "Буюм кайдан алынат" : "А точканы белгилеймин"}</span></button>${S.multi ? `<button id="pS" class="stp${(S.stops || []).length >= (S.nStops || 1) ? " ok" : ""}"><i class="s">${(S.stops || []).length >= (S.nStops || 1) ? "✓" : "+"}</i><span>${(S.stops || []).length >= (S.nStops || 1) ? `Токтоочу жер ✓` : `Токтоочу жер ${(S.stops || []).length + 1}`}</span></button>` : ""}<button id="pB"><i class="b">Б</i><span>${S.multi ? "Б точка" : S.cls === "delivery" ? "Кайда жеткирилет" : "Б точканы белгилеймин"}</span></button></div>
     ${rec.length ? `<div class="sx-chips">${rec.map((r, i) => `<button data-i="${i}"><img src="/static/${r.ico}.webp?v=24" alt="">${esc(r.name)}</button>`).join("")}</div>` : ""}
-    <div class="sx-cards">${has("delivery") ? `<button class="sx-cd w" id="tDel"><b>Жеткирүү</b><small>Буюм, документ</small><img src="/static/h_box.webp?v=24" alt=""></button>` : ""}
+    <div class="sx-cards">
       <button class="sx-cd w" id="tOther"><b>Башка адамга</b><small>Такси чакыруу</small><img src="/static/h_girl.webp?v=25" alt=""></button>
       <button class="sx-cd w" id="tMulti"><b>Бир нече дарекке</b><small>Жолдо токтоп өтүү</small><img src="/static/c_addr.webp?v=24" alt=""></button></div>
     <p class="hnote" id="nearMsg">${esc(S.nearMsg || "")}</p>
@@ -624,6 +649,7 @@ function viewIdle(o) {
         (S.aSet ? $("#pB") : $("#pA")).click(); });
     }, 300);
   };
+  if ($("#tTaxi")) $("#tTaxi").onclick = () => { if (S.cls === "delivery") { S.cls = "econom"; return viewIdle({keep:true}); } const q = $("#sxQ"); if (q) q.focus(); };
   if ($("#tDel")) $("#tDel").onclick = () => { S.cls = "delivery"; S.openOther = false; viewStepA(); };
   $("#tOther").onclick = () => { S.openOther = true; S.cls = "econom"; viewStepA(); };
   // Бир нече дарекке: А → 1 → 2 → 3 → Б
@@ -659,6 +685,7 @@ function viewIdle(o) {
     }
     S.to = [c.lat, c.lng]; S.toAddr = pinAddr(); picked("Б"); viewQuote(); };
   $("#view").querySelectorAll(".sx-chips [data-i]").forEach(b => b.onclick = () => { const r = rec[+b.dataset.i];
+    if (r.add) return viewPickDest(r.add);
     if (!S.from) return toast("Адегенде А точканы белгилеңиз", 2000);
     S.to = [r.lat, r.lon]; S.toAddr = r.addr && (r.name === "Үй" || r.name === "Иш") ? r.addr : r.name; picked("Б"); viewQuote(); });
   const sig = JSON.stringify(PLACES && PLACES.recent || null);
@@ -682,13 +709,17 @@ function drawer(open) {
   if (d) d.remove();
   d = document.createElement("div"); d.id = "drw";
   const it = (k, img, t, sub) => `<button data-dk="${k}"><img src="/static/${img}.webp?v=24" alt=""><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
-  d.innerHTML = `<div class="drw-dim"></div><div class="drw-p"><button class="drw-me" data-dk="cab"><span class="drw-av">${ME_AV ? `<img src="${esc(ME_AV)}" alt="">` : "👤"}</span><span><b id="drwNm">Менин кабинетим</b><small>Профиль, сүрөт</small></span></button>
+  d.innerHTML = `<div class="drw-dim"></div><div class="drw-p"><button class="drw-me" data-dk="cab"><span class="drw-av">${ME_AV ? `<img src="${esc(ME_AV)}" alt="">` : "👤"}</span><span><b id="drwNm">Менин кабинетим</b><small id="drwPh">Профиль, сүрөт</small><small class="drw-rt" id="drwRt"></small></span></button>
+    <div class="drw-cur"><small>Учурдагы дарек</small><b>${esc(S.fromAddr || $("#chipAddr").textContent || "—")}</b></div>
     <div class="drw-l">${it("qH", "c_trips", "Сапарларым")}${it("qA", "c_addr", "Тандалган даректер")}${it("cPay", "c_card", "Төлөм ыкмасы", "Накталай")}${it("cPromo", "c_gift", "Промокод")}${it("cSafe", "c_shield", "Коопсуздук")}
       <a href="${ME_BOT ? "https://t.me/" + ME_BOT : "/terms"}" target="_blank"><img src="/static/n_help.webp?v=24" alt=""><span>Колдоо</span></a>${it("tut", "c_book", "Кантип колдонуу", "11 кадамдык көрсөтмө")}${it("qS", "c_set", "Жөндөөлөр")}
       <a class="y" href="/driver"><img src="/static/r_car.webp?v=26" alt=""><span>Айдоочу болуу</span></a></div>
     <a class="drw-ver" href="/terms">Колдонмо тууралуу · шарттар</a></div>`;
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
   d.querySelector(".drw-dim").onclick = () => drawer(false);
+  api("/api/me").then(me => { if (!me || !me.auth || !document.getElementById("drwNm")) return;
+    $("#drwNm").textContent = me.name || "Менин кабинетим"; $("#drwPh").textContent = me.phone || "";
+    if (me.rating) $("#drwRt").textContent = "★ " + (+me.rating).toFixed(1); }).catch(() => {});
   let x0 = null; d.addEventListener("touchstart", e => x0 = e.touches[0].clientX, {passive:true});
   d.addEventListener("touchend", e => { if (x0 !== null && e.changedTouches[0].clientX - x0 > 60) drawer(false); x0 = null; }, {passive:true});
   d.querySelectorAll("[data-dk]").forEach(b => b.onclick = async () => { const k = b.dataset.dk; drawer(false);
@@ -939,12 +970,16 @@ async function viewQuote() {
     <input class="f lm" id="lmF" maxlength="60" placeholder="${S.cls === "delivery" ? "Буюмду кайдан алат: мис. дүкөндүн алдында" : "А белгиси: мис. көк дарбаза, дүкөндүн алдында"}" value="${esc(S.lmF || "")}">
     <div class="row"><span class="bul to lt">Б</span><div style="flex:1"><b>${esc(S.toAddr)}</b></div><input class="hn" id="hnT" placeholder="үй №" maxlength="12" value="${esc(S.hnT || "")}"><button class="chg" id="chgB">Өзгөртүү</button></div>
     <input class="f lm" id="lmT" maxlength="60" placeholder="${S.cls === "delivery" ? "Алуучу кайда күтөт (милдеттүү эмес)" : "Б белгиси (милдеттүү эмес)"}" value="${esc(S.lmT || "")}">
+    <div class="qhero" id="qHero"></div>
     <div class="cls" id="cls">${q.classes.map(c => `<div data-c="${c.id}"${c.off ? ' class="off"' : ""}><i>${ICON[c.id] || "🚕"}</i><div class="muted">${esc(c.name)}</div><b>${c.off ? "Жакында" : priceTxt(c)}${q.surge > 1 && c.price ? `<s>${Math.round(c.price / q.surge / 10) * 10} с</s>` : ""}</b></div>`).join("")}</div>
     ${q.fixed ? `<div class="fixbox"><img src="/static/c_map.webp?v=24" alt=""><span><b>Туруктуу баа</b>${esc(q.fixed)} — баа өзгөрбөйт</span></div>` : ""}
     ${q.surge > 1 ? `<div class="surgebox"><span>💓</span>Талап жогору ×${q.surge} — баа бир аз кымбатыраак. Бир аздан кийин арзандашы мүмкүн.</div>` : ""}
     <div class="muted" style="margin-top:6px">${sub} · <span id="qp"></span></div>${farTxt}
     <div id="extra"></div>
-    <div class="chips" style="flex-wrap:wrap"><button id="promoOpen">🎁 Промокод</button><button id="otherOpen">👤 Башка адамга</button><button id="noteOpen">📝 Айдоочуга белги</button></div>
+    <div class="qopts"><button class="qo" id="noteOpen"><span>📝 Айдоочуга белги</span><em>›</em></button>
+      <button class="qo" id="promoOpen"><span>🎁 Промокод</span><em>›</em></button>
+      <button class="qo" id="otherOpen"><span>👤 Башка адамга чакыруу</span><em>›</em></button>
+      <label class="qo"><span>📵 Чалбасын<small>Айдоочу келгенде чалбай, жазат</small></span><input type="checkbox" class="tg" id="noCall"${S.noCall ? " checked" : ""}></label></div>
     <div id="promoBox"></div><div id="whenBox"></div><div id="otherBox"></div><div id="noteBox"></div>
     <p class="muted" style="margin:6px 0 0">Айдоочу ${q.wait.free_min} мүнөт акысыз күтөт, андан кийин ${q.wait.per_min} сом/мүн.</p>
     <button class="btn main" id="order">Чакыруу</button><button class="btn bk" id="back">‹ Артка</button>`);
@@ -957,10 +992,15 @@ async function viewQuote() {
     if (S.openWhen && $("#whenOpen")) $("#whenOpen").click(); if (S.openOther && $("#otherOpen")) $("#otherOpen").click(); S.openWhen = S.openOther = false; }, 0);
   $("#hnF").oninput = e => S.hnF = e.target.value; $("#hnT").oninput = e => S.hnT = e.target.value;
   $("#lmF").oninput = e => S.lmF = e.target.value; $("#lmT").oninput = e => S.lmT = e.target.value;
+  const HERO = {econom:["r_car.webp?v=26", "Эконом", "Эң арзан тариф"], comfort:["car_kara.webp?v=4", "Комфорт", "Кенен жана жаңы унаалар"],
+    minivan:["r_car.webp?v=26", "Минивэн", "6–7 орун"], delivery:["h_box.webp?v=24", "Жеткирүү", "Буюм, документ"]};
+  $("#noCall").onchange = e => S.noCall = e.target.checked;
   const paint = () => {
     $("#cls").querySelectorAll("[data-c]").forEach(el => { el.classList.toggle("on", el.dataset.c === S.cls);
       el.classList.toggle("dim", el.dataset.c === "delivery" && S.cls !== "delivery"); });   // жеткирүү тандалганда гана күйөт
     const c = cur();
+    { const h = HERO[S.cls] || HERO.econom; $("#qHero").innerHTML = `<img src="/static/${h[0]}" alt=""><b>${h[1]}</b><small>${h[2]}</small>
+      <div class="qh-p">${c.price ? `${c.price} <span>сом</span>` : `${c.min} <span>сомдон</span>`}</div>`; }
     const del = S.cls === "delivery", SZ = q.del_sizes || [];
     if (del && SZ.length && !SZ.some(x => x.id === S.dSize)) S.dSize = SZ[0].id;
     const szF = (z, base) => z ? (z.fee || 0) + Math.round((base || 0) * (z.pct || 0) / 1000) * 10 : 0;   // сервердегидей
@@ -1016,7 +1056,7 @@ async function viewQuote() {
   };
   $("#order").onclick = async () => {
     const del = S.cls === "delivery";
-    const nt = [del && S.dWhat ? "📦 " + S.dWhat : "", $("#nt") ? $("#nt").value.trim() : ""].filter(Boolean).join(" · ");
+    const nt = [S.noCall ? "📵 Чалбаңыз, келгенде жазыңыз" : "", del && S.dWhat ? "📦 " + S.dWhat : "", $("#nt") ? $("#nt").value.trim() : ""].filter(Boolean).join(" · ");
     if (del && (S.dPh || "").replace(/\D/g, "").length < 9) { toast("Алуучунун номерин жазыңыз", 2500); $("#dPh") && $("#dPh").focus(); return; }
     const oth = del ? {other_phone:S.dPh || "", other_name:(S.dNm || "").trim() || "Алуучу"}
       : $("#oPh") && $("#oPh").value.trim() ? {other_phone:$("#oPh").value, other_name:$("#oNm").value} : {};
