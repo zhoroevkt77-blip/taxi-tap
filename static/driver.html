@@ -167,12 +167,12 @@ html.uidark .cbar{background:#26262c;color:#fff}html.uidark .cbar.low{background
 <script src="/static/night.js?v=2"></script>
 </head>
 <body class="drvp">
-<nav id="bnav" class="bnav pro drv" data-l="Айдоочу" data-r="режиминдесиз"><a data-k="earn"><img src="/static/n_earn.webp?v=26" alt="">Киреше</a><a data-k="hist"><img src="/static/n_trips.webp?v=26" alt="">Сапарлар</a><a data-k="line" class="big on"><img src="/static/n_go.webp?v=26" alt="">Линия</a><a data-k="help"><img src="/static/n_help.webp?v=26" alt="">Жардам</a><a data-k="cab"><img src="/static/n_cab.webp?v=26" alt="">Кабинет</a></nav>
+<nav id="bnav" class="bnav pro drv" data-l="Айдоочу" data-r="режиминдесиз"><a data-k="earn"><img src="/static/n_earn.webp?v=27" alt="">Киреше</a><a data-k="hist"><img src="/static/n_trips.webp?v=27" alt="">Сапарлар</a><a data-k="line" class="big on"><img src="/static/n_go.webp?v=27" alt="">Линия</a><a data-k="help"><img src="/static/n_help.webp?v=27" alt="">Жардам</a><a data-k="cab"><img src="/static/n_cab.webp?v=27" alt="">Кабинет</a></nav>
 <div id="map"></div>
 <div class="top dtop">
   <div class="lcol"><div class="logo"><img src="/static/logo.png?v=2" alt="">Такси <b>ТАП!</b></div></div>
   <div class="rcol"><button class="state hide" id="stBadge" style="display:none">Офлайн</button>
-    <div class="hhr"><div class="modepill"><img src="/static/r_car.webp?v=26" alt=""><span><b>Айдоочу</b><br>режиминдесиз</span></div>
+    <div class="hhr"><div class="modepill"><img src="/static/r_car.webp?v=27" alt=""><span><b>Айдоочу</b><br>режиминдесиз</span></div>
     <button class="tbtn hide topav" id="cabBtn" aria-label="Менин кабинетим">👤</button></div>
     <div class="r2"><button class="ep hide" id="earn" data-tab="🎯"></button><button class="cbar hide" id="cbar" aria-label="Бүгүнкү абал"></button></div>
     <div class="tools hide" id="tools"><button class="sbtn" id="heatBtn" aria-label="Коэффициент" data-tab="×1.0"><i>💓</i>×1.0</button>
@@ -486,11 +486,11 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function outHTML() {
   if (D.in_area !== false) return "";
   const nm = D.area_title || (D.area_gen && D.area_gen !== "иштөө аймагынын" ? D.area_gen.replace(/нун$|нын$|нүн$|нин$/, "") : "");
-  return `<div class="outn"><img src="/static/c_map.webp?v=26" alt=""><div><b>Сиз иштөө аймагынын сыртындасыз</b>
+  return `<div class="outn"><img src="/static/c_map.webp?v=27" alt=""><div><b>Сиз иштөө аймагынын сыртындасыз</b>
     <span>Такси ТАП! ${nm ? `<b>${esc(nm)}</b> аймагында` : "иштөө аймагында"} гана иштейт — бул жерде заказ келбейт. Аймакка киргенде заказдар өзү келе баштайт.</span>
     ${D.near ? `<div class="outd">📍 Аймакка чейин <b>${fmtKm(D.near.km)}</b></div>` : ""}
     ${D.online && D.out_since && !D.ride && !D.area_free ? `<div class="outd t">⏳ <b id="outLeft">${outLeft()}</b> ичинде кайтпасаңыз, линиядан чыгасыз</div>` : ""}
-    <div class="outbtns"><button class="btn ghost ib" id="areaShow"><img src="/static/c_map.webp?v=26" alt="">Аймакты картадан көрүү</button></div></div></div>`;
+    <div class="outbtns"><button class="btn ghost ib" id="areaShow"><img src="/static/c_map.webp?v=27" alt="">Аймакты картадан көрүү</button></div></div></div>`;
 }
 const fmtKm = k => k < 1 ? Math.round(k * 1000) + " м" : (Math.round(k * 10) / 10).toString().replace(".", ",") + " км";
 function outLeft() { const s = Math.max(0, Math.round((D.out_since || 0) + (D.out_max || 600) - Date.now() / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
@@ -583,7 +583,7 @@ function statTip(k) {
   document.querySelectorAll(".tipw").forEach(e => e.remove());
   const t = D.today || {}, pc = D.pct_now || 0, tx = D.tax_pct || 0, ins = D.ins_pct || 0;
   const T = {
-    rides: ['<img src="/static/r_car.webp?v=26" alt="" style="height:34px;width:auto;vertical-align:middle">', "Бүгүн сапар", `Бүгүн бүтүргөн сапарыңыз: <b>${t.rides || 0}</b>, иштегениңиз: <b>${t.earned || 0} с</b>.<br>Саноо ар күнү түн ортосунда (00:00) кайра башталат.`],
+    rides: ['<img src="/static/r_car.webp?v=27" alt="" style="height:34px;width:auto;vertical-align:middle">', "Бүгүн сапар", `Бүгүн бүтүргөн сапарыңыз: <b>${t.rides || 0}</b>, иштегениңиз: <b>${t.earned || 0} с</b>.<br>Саноо ар күнү түн ортосунда (00:00) кайра башталат.`],
     bal: ["👛", "Баланс", `Азыр: <b>${D.balance} с</b>.<br>Ар бир сапардан комиссия ${pc}%${tx ? `, киреше салыгы ${tx}%` : ""}${ins ? `, камсыздандыруу ${ins}%` : ""} ушул баланстан кармалат.<br>Баланс <b>${D.min_balance} сомдон</b> аз болсо, заказ келбейт.`, $("#top") ? ["➕ Толуктоо", () => $("#top").click()] : null],
     rate: ["⭐", "Рейтинг", `Азыр: <b>★ ${D.rating ?? "5.0"}</b>.<br>Жүргүнчүлөр сапардан кийин 1–5 жылдыз коёт, рейтинг — алардын орточосу.<br>Таза унаа, сылык мамиле жана өз убагында келүү рейтингди көтөрөт.`],
     goal: ["🎯", "Күндүк максат", `Бул — бүгүн өзүңүзгө койгон киреше максатыңыз: <b>${(D.goal || 0).toLocaleString("ru-RU")} сом</b>.<br>
@@ -705,7 +705,7 @@ const YI_P = {
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   alert:'<path d="M12 9v4M12 17h.01M10.4 3.9 2.6 17.5A1.9 1.9 0 0 0 4.2 20h15.6a1.9 1.9 0 0 0 1.6-2.5L13.6 3.9a1.9 1.9 0 0 0-3.2 0z"/>'};
 const YI_IMG = {info:"c_book", opts:"c_taxi", tools:"ic_wrench", car:"c_taxi", message:"n_help", pin:"c_addr", wallet:"n_earn", check:"ic_check", clock:"c_trips", map:"c_map"};
-function yi(n, cls) { const f = YI_IMG[n] || "ic_" + n; return `<img class="yi${cls ? " " + cls : ""}" src="/static/${f}.webp?v=26" alt="">`; }
+function yi(n, cls) { const f = YI_IMG[n] || "ic_" + n; return `<img class="yi${cls ? " " + cls : ""}" src="/static/${f}.webp?v=27" alt="">`; }
 let ME_D = {};
 function workHTML() {
   if (!ME_D.park && !ME_D.admin) return "";
@@ -718,7 +718,7 @@ const SVG_SH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const SVG_ZM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function myQrHTML() {
   const q = D.qr; if (!q || !window.qrSvg) return "";
-  return `<div class="myqr"><h3><img src="/static/n_cab.webp?v=26" alt="">Менин QR кодум</h3>
+  return `<div class="myqr"><h3><img src="/static/n_cab.webp?v=27" alt="">Менин QR кодум</h3>
     <div class="qq">${qrSvg(q.link, 170)}</div>
     <div class="nm">${esc(D.name || "")} · ${esc(q.park)}</div>
     <div class="muted">Жүргүнчүгө сапардан кийин көрсөтүңүз — сканерлесе, кийинки жолу сайттан чакырат</div>
@@ -738,7 +738,7 @@ function bindMyQr() {
 function viewCar() {
   navOn("cab");
   const tar = (D.classes || []).map(c => ({econom:"Эконом", comfort:"Комфорт", minivan:"Минивэн", delivery:"Жеткирүү"}[c] || c)).join(", ");
-  const I = k => `<img class="ci" src="/static/ci_${k}.webp?v=26" alt="">`;
+  const I = k => `<img class="ci" src="/static/ci_${k}.webp?v=27" alt="">`;
   render(`<div class="mycar">
     <div class="mcplate">${kgPlate(D.car_plate)}</div>
     <img class="mcimg" src="${carImg(D.car_color)}" alt="${esc(D.car_model || "Унаа")}">
@@ -775,7 +775,7 @@ function finTable(x) {               // жалпы иштеген → комис
   const g = x.gross || 0, row = (ic, t, p, v, c) => `<div class="fr ${c || ""}"><span>${ic} ${t}${p != null ? ` <em>${p}%</em>` : ""}</span><b>${v}</b></div>`;
   return `<div class="ftab">${row(I("f_gross"), "Жалпы иштеген", null, n(g) + " с", "fsum")}
     ${row(I("f_fee"), "Комиссия", P.fee, "−" + n(x.fee) + " с")}${row(I("f_tax"), "Киреше салыгы", P.tax, "−" + n(x.tax) + " с")}${row(I("f_ins"), "Камсыздандыруу төгүмү", P.ins, "−" + n(x.ins) + " с")}
-    ${x.bonus ? row(`<img class="fic" src="/static/c_gift.webp?v=26" alt="">`, "Бонус", null, "+" + n(x.bonus) + " с") : ""}${row(I("f_net"), "Таза киреше", null, n(x.clean ?? x.net) + " с", "net")}
+    ${x.bonus ? row(`<img class="fic" src="/static/c_gift.webp?v=27" alt="">`, "Бонус", null, "+" + n(x.bonus) + " с") : ""}${row(I("f_net"), "Таза киреше", null, n(x.clean ?? x.net) + " с", "net")}
     <div class="fsub">${x.rides} сапар · орточо ${x.rides ? n(Math.round(g / x.rides)) : 0} с · салык жана камсыздандыруу эсептелип турат</div></div>`;
 }
 function avShrinkD(file) {
@@ -791,13 +791,13 @@ function viewCabinet(part) {
   const f = D.finance || {}, row = (t, k) => { const x = f[k] || {rides:0, gross:0, fee:0, net:0};
     return `<tr><td>${t}</td><td>${x.rides}</td><td>${x.gross}</td><td>${x.fee}</td><td><b>${x.net}</b></td></tr>`; };
   const E = part === "earn", C = !E, on = c => c ? "" : ' style="display:none"';
-  render(`<h2>${E ? "💰 Киреше" : "Менин кабинетим"}</h2>${C ? `<div class="rolesw"><a href="/" id="toRider" class="r y"><img src="/static/r_bag.webp?v=26" alt="">Жүргүнчү болуу</a><span class="r g on"><img src="/static/r_car.webp?v=26" alt="">Айдоочу болуу<i>✓</i></span></div>
+  render(`<h2>${E ? "💰 Киреше" : "Менин кабинетим"}</h2>${C ? `<div class="rolesw"><a href="/" id="toRider" class="r y"><img src="/static/r_bag.webp?v=27" alt="">Жүргүнчү болуу</a><span class="r g on"><img src="/static/r_car.webp?v=27" alt="">Айдоочу болуу<i>✓</i></span></div>
     <div class="cab2 dcab"><button class="cab-av" id="avBox">${ME_D && ME_D.avatar ? `<img src="${esc(ME_D.avatar)}" alt="">` : esc((D.name || "?")[0].toUpperCase())}<span class="cab-cam">📷</span></button>
       <input type="file" accept="image/*" capture="user" id="avCam" hidden><input type="file" accept="image/*" id="avGal" hidden>
       <div class="cab-nm">${esc(D.name || "Айдоочу")}</div><div class="cab-ph">${esc((ME_D && ME_D.phone) || D.phone || "")}</div>
       <div class="dmeta"><span>★ ${D.rating ?? "5.0"}</span><span>${esc(D.car_plate || "")}</span></div></div>` : ""}${C ? `<button class="carrow" id="myCar"><img src="${carImg(D.car_color)}" alt=""><span><b>Менин унаам</b><small>${esc(carText(D.car_color, D.car_model))}</small><div style="margin-top:4px">${kgPlate(D.car_plate)}</div></span><em>›</em></button>` + workHTML() + myQrHTML() : ""}
     <div${on(C)}><div class="irow">${yi("car")}<span><b>Тарифтериңиз</b><small>${(D.classes || []).map(c => esc((D.class_names || {})[c] || c)).join(", ")} · Комфорт же Минивэнге өтүү үчүн админге кайрылыңыз</small></span></div>
-      <div class="irow">${yi("percent")}<span><b>Комиссия</b><small>${esc(D.tariff)}</small></span></div>${D.tax_pct > 0 ? `<div class="irow">${yi("building")}<span><b>Киреше салыгы</b><small>Ар бир сапардан ${D.tax_pct}% · балансыңыздан кармалат</small></span></div>` : ""}${D.ins_pct > 0 ? `<div class="irow"><img class="yi" src="/static/c_shield.webp?v=26" alt=""><span><b>Камсыздандыруу төгүмү</b><small>Ар бир сапардан ${D.ins_pct}% · балансыңыздан кармалат</small></span></div>` : ""}${(D.tax_pct || 0) + (D.ins_pct || 0) > 0 ? `<div class="irow tot">${yi("chart")}<span><b>Баары: ${+(D.pct_now + (D.tax_pct || 0) + (D.ins_pct || 0)).toFixed(2)}%</b><small>Комиссия + салык + камсыздандыруу ар бир сапардан</small></span></div>` : ""}</div>
+      <div class="irow">${yi("percent")}<span><b>Комиссия</b><small>${esc(D.tariff)}</small></span></div>${D.tax_pct > 0 ? `<div class="irow">${yi("building")}<span><b>Киреше салыгы</b><small>Ар бир сапардан ${D.tax_pct}% · балансыңыздан кармалат</small></span></div>` : ""}${D.ins_pct > 0 ? `<div class="irow"><img class="yi" src="/static/c_shield.webp?v=27" alt=""><span><b>Камсыздандыруу төгүмү</b><small>Ар бир сапардан ${D.ins_pct}% · балансыңыздан кармалат</small></span></div>` : ""}${(D.tax_pct || 0) + (D.ins_pct || 0) > 0 ? `<div class="irow tot">${yi("chart")}<span><b>Баары: ${+(D.pct_now + (D.tax_pct || 0) + (D.ins_pct || 0)).toFixed(2)}%</b><small>Комиссия + салык + камсыздандыруу ар бир сапардан</small></span></div>` : ""}</div>
     <div class="grid"><div class="stat" data-tip="bal"><span class="muted">Баланс</span><b style="color:${D.balance < D.min_balance ? "var(--bad)" : "inherit"}">${D.balance} с</b></div>
       <div class="stat" data-tip="rate"><span class="muted">Рейтинг</span><b>★ ${D.rating ?? "5.0"}</b></div></div>
     <div${on(E)}><div class="seg" id="ePer">${[["today", "Бүгүн"], ["week", "Жума"], ["month", "Ай"], ["all", "Жалпы"]].map(([k, t]) => `<button data-ep="${k}" class="${k === EPER ? "on" : ""}">${t}</button>`).join("")}</div>
@@ -1285,7 +1285,7 @@ function swipe(track, knob, done) {
 function slideHTML(on, lock) {
   return `<div class="sld${on ? " on" : ""}${lock ? " lock" : ""}" id="sld" role="button" aria-label="${on ? "Линиядан чыгуу" : "Линияга чыгуу"}">
     <span class="sl-f"></span><span class="sl-t">${lock ? "Адегенде балансты толуктаңыз" : on ? "<i>‹‹‹</i>&nbsp;Линиядан чыгуу" : "Линияга чыгуу<i>›››</i>"}</span>
-    <b class="sl-k"><img src="/static/${on ? "n_go_on.webp?v=1" : "n_go.webp?v=26"}" alt=""></b></div>`;
+    <b class="sl-k"><img src="/static/${on ? "n_go_on.webp?v=1" : "n_go.webp?v=27"}" alt=""></b></div>`;
 }
 function bindSlide(el, on, done, lockTap) {
   if (!el) return;
@@ -1331,7 +1331,7 @@ async function goOnline(btn) {
   if (window.SHEET && !D.ride) setTimeout(() => SHEET.collapse(), 400);   // карта толук көрүнсүн
 }
 function busyBox(title, text) {
-  overlay(`<div class="lgx"><div class="lg-ic" style="background:#fff6dd"><img src="/static/r_car.webp?v=26" alt="" style="width:56px"></div><h2>${title}</h2>
+  overlay(`<div class="lgx"><div class="lg-ic" style="background:#fff6dd"><img src="/static/r_car.webp?v=27" alt="" style="width:56px"></div><h2>${title}</h2>
       <p class="muted">${text}</p><button class="btn main" id="ovlX">Сапарга кайтуу</button></div>`);
 }
 const busy = () => D && (D.ride || D.next);
@@ -1788,8 +1788,8 @@ const DTUT = [{"i": "", "t": "Такси ТАП! менен<br>кантип ак
 function optsOpen() {
   const OPT = [
     ["econom", '<img class="oimg" src="/static/car_sary.webp?v=4" alt="">', "Эконом", "Кадимки сапарлар"],
-    ["delivery", '<img class="oimg" src="/static/h_box.webp?v=26" alt="">', "Жеткирүү", "Буюм, документ ташуу"],
-    ["stops", '<img class="oimg" src="/static/h_map.webp?v=26" alt="">', "Бир нече дарек", "Жолдо токтоп өтүүчү сапарлар"],
+    ["delivery", '<img class="oimg" src="/static/h_box.webp?v=27" alt="">', "Жеткирүү", "Буюм, документ ташуу"],
+    ["stops", '<img class="oimg" src="/static/h_map.webp?v=27" alt="">', "Бир нече дарек", "Жолдо токтоп өтүүчү сапарлар"],
     ["comfort", '<img class="oimg" src="/static/car_kara.webp?v=4" alt="">', "Комфорт", "Жакшыраак унаалар"],
   ];
   const have = new Set(D.classes || []), off = new Set(D.cls_off || []);
@@ -1846,7 +1846,7 @@ function show() {
   header();
   document.body.classList.toggle("dnav", D.status === "active" && !D.ride);
   const onl = !!(D.online || D.ride); document.body.classList.toggle("onl", onl);
-  const gi = document.querySelector('#bnav a[data-k="line"] img'); if (gi) { const want = onl ? "/static/n_go_on.webp?v=1" : "/static/n_go.webp?v=26"; if (gi.getAttribute("src") !== want) gi.setAttribute("src", want); }
+  const gi = document.querySelector('#bnav a[data-k="line"] img'); if (gi) { const want = onl ? "/static/n_go_on.webp?v=1" : "/static/n_go.webp?v=27"; if (gi.getAttribute("src") !== want) gi.setAttribute("src", want); }
   if (D.status !== "active") {
     const k = "st" + D.status;
     if (k === lastView) return;
@@ -1891,7 +1891,7 @@ function voiceEvents(p, s) {
   if (sr && sr.status === "arrived" && sr.wait && sr.wait.arrived_at && sr.wait.now - sr.wait.arrived_at >= 300 && VE.wait !== sr.id) { VE.wait = sr.id; speak(["d_wait5"]); }
   if (!s.area_free && p.in_area !== false && s.in_area === false && s.online && !sr) { beep(); speak(["d_out"], 750); }
   if (!s.area_free && p.in_area === false && s.in_area === true && !s.online) { beep(); speak(["d_in"], 750);
-    overlay(`<div class="lgx"><div class="lg-ic" style="background:#e3f6ea"><img src="/static/c_map.webp?v=26" alt="" style="width:56px"></div><h2>Аймакка кирдиңиз ✅</h2>
+    overlay(`<div class="lgx"><div class="lg-ic" style="background:#e3f6ea"><img src="/static/c_map.webp?v=27" alt="" style="width:56px"></div><h2>Аймакка кирдиңиз ✅</h2>
       <p class="muted">Эми линияга чыгып, заказ ала аласыз.</p><button class="btn go" id="inGo">Линияга чыгуу</button><button class="btn ghost" id="inNo">Азыр эмес</button></div>`);
     setTimeout(() => { const g = $("#inGo"), n = $("#inNo"); if (g) g.onclick = () => { closeOverlay(); goOnline(); }; if (n) n.onclick = closeOverlay; }, 0); }
   const low = s.min_balance > 0 && s.balance < s.min_balance;
