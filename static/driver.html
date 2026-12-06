@@ -738,7 +738,7 @@ function bindMyQr() {
 function viewCar() {
   navOn("cab");
   const tar = (D.classes || []).map(c => ({econom:"Эконом", comfort:"Комфорт", minivan:"Минивэн", delivery:"Жеткирүү"}[c] || c)).join(", ");
-  const I = k => `<img class="ci" src="/static/ci_${k}.webp?v=31" alt="">`;
+  const I = k => `<img class="ci" src="/static/ci_${k}.webp?v=32" alt="">`;
   render(`<div class="mycar">
     <div class="mcplate">${kgPlate(D.car_plate)}</div>
     <img class="mcimg" src="${carImg(D.car_color)}" alt="${esc(D.car_model || "Унаа")}">
@@ -771,7 +771,7 @@ function earnSum() {
 }
 function finTable(x) {               // жалпы иштеген → комиссия, салык, камсыздандыруу → таза киреше
   const P = (D.finance || {}).pct || {fee:10, tax:1, ins:1}, n = v => (+v || 0).toLocaleString("ru-RU").replace(/,/g, " ");
-  const I = k => `<img class="fic" src="/static/${k}.webp?v=1" alt="">`;
+  const I = k => `<img class="fic" src="/static/${k}.webp?v=31" alt="">`;
   const g = x.gross || 0, row = (ic, t, p, v, c) => `<div class="fr ${c || ""}"><span>${ic} ${t}${p != null ? ` <em>${p}%</em>` : ""}</span><b>${v}</b></div>`;
   return `<div class="ftab">${row(I("f_gross"), "Жалпы иштеген", null, n(g) + " с", "fsum")}
     ${row(I("f_fee"), "Комиссия", P.fee, "−" + n(x.fee) + " с")}${row(I("f_tax"), "Киреше салыгы", P.tax, "−" + n(x.tax) + " с")}${row(I("f_ins"), "Камсыздандыруу төгүмү", P.ins, "−" + n(x.ins) + " с")}
