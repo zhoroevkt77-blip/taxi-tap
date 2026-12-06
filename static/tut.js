@@ -15,7 +15,7 @@ function tutShow(TUT, key) {
     const b = s.b ? `<i class="hl" style="left:${s.b[0] - 1.5}%;top:${s.b[1] - .8}%;width:${s.b[2] + 3}%;height:${s.b[3] + 1.6}%"></i>` : "";
     el.innerHTML = `<div class="tb">${TUT.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="tx" aria-label="Жабуу">✕</button><h2>${s.t}</h2>
-      <div class="ph">${s.i ? `<div class="fr"><img src="/static/tut_${s.i}.webp?v=1" alt="">${b}</div>` : `<div class="hero"><img src="/static/${s.img || "tut_car"}.webp?v=26" alt="">${s.img ? "" : `<div class="lg">ТАКСИ <span>ТАП!</span></div>`}</div>`}</div>
+      <div class="ph">${s.i ? `<div class="fr"><img src="/static/tut_${s.i}.webp?v=1r" alt="">${b}</div>` : `<div class="hero"><img src="/static/${s.img || "tut_car"}.webp?v=26r" alt="">${s.img ? "" : `<div class="lg">ТАКСИ <span>ТАП!</span></div>`}</div>`}</div>
       <p class="c">${s.c}</p><div class="nm"><b>${i + 1}</b>/${TUT.length}</div>
       ${last ? `<button class="ok">✓ Түшүндүм</button>` : ""}<div class="tap l"></div><div class="tap r"></div>`;
     el.querySelector(".tx").onclick = close; const ok = el.querySelector(".ok"); if (ok) ok.onclick = close;

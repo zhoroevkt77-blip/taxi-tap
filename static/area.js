@@ -81,7 +81,7 @@ function showAreaOnMap(map, onClose) {
   window.SHEET && SHEET.collapse && SHEET.collapse();
   document.querySelectorAll(".areachip").forEach(x => x.remove());
   const c = document.createElement("div"); c.className = "areachip";
-  c.innerHTML = `<img src="/static/c_map.webp?v=24" alt=""><span><b>${a.title || a.name}</b><small>Сары сызыктын ичинде заказ келет</small></span><button aria-label="Жабуу">✕</button>`;
+  c.innerHTML = `<img src="/static/c_map.webp?v=24r" alt=""><span><b>${a.title || a.name}</b><small>Сары сызыктын ичинде заказ келет</small></span><button aria-label="Жабуу">✕</button>`;
   c.querySelector("button").onclick = () => { c.remove(); if (_areaHl) { _areaHl.remove(); _areaHl = null; } onClose && onClose(); };
   document.body.appendChild(c);
 }
@@ -91,7 +91,7 @@ const CAR_IMG = {"Ак":"ak", "Кара":"kara", "Күмүш":"kumush", "Боз"
   "Жашыл":"jashyl", "Сары":"sary", "Күрөң":"kuron", "Кызгылт":"kyzgylt"};
 function carImg(color) {
   const c = (color || "").trim(), k = CAR_IMG[c] || Object.entries(CAR_IMG).find(([n]) => c.toLowerCase().startsWith(n.toLowerCase().slice(0, 4)))?.[1] || "ak";
-  return `/static/car_${k}.webp?v=4`;
+  return `/static/car_${k}.webp?v=4r`;
 }
 // KG номер рамкасы: «04KG338APG» → [04 | 🇰🇬KG | 338 APG]
 function kgPlate(p) {
@@ -218,8 +218,8 @@ function linksHTML(bot) {
   const row = (id, ico, title, url, sub) => `<div class="lnk"><div class="lnk-t"><b>${ico} ${title}</b><span>${url.replace(/^https?:\/\//, "")}</span>${sub ? `<small>${sub}</small>` : ""}</div>
     <button class="lnk-b" data-copy="${url}">📋</button><button class="lnk-b" data-share="${url}" data-title="${title}">📤</button></div>`;
   return `<div class="lnks"><h3 style="margin:4px 0 8px">🔗 Такси ТАП! шилтемелери</h3>
-    ${row("p", '<img class="lki" src="/static/r_bag.webp?v=24" alt="">', "Жүргүнчүлөр үчүн", o + "/", "Таксини ушул жерден чакырышат")}
-    ${row("d", '<img class="lki rc" src="/static/r_car.webp?v=26" alt="">', "Айдоочулар үчүн", o + "/driver", "Айдоочу болуп катталуу")}
+    ${row("p", '<img class="lki" src="/static/r_bag.webp?v=24r" alt="">', "Жүргүнчүлөр үчүн", o + "/", "Таксини ушул жерден чакырышат")}
+    ${row("d", '<img class="lki rc" src="/static/r_car.webp?v=26r" alt="">', "Айдоочулар үчүн", o + "/driver", "Айдоочу болуп катталуу")}
     <p class="muted" style="margin:6px 0 0">📋 — көчүрүү, 📤 — WhatsApp, Telegram аркылуу жөнөтүү.</p></div>`;
 }
 function bindLinks() {
@@ -240,7 +240,7 @@ function bindLinks() {
 window.NAV = (function () {
   let compFn = null, compAng = 0, onFix = null, single = false, showComp = false;
   let map = null, marker = null, pos = null, head = null, gpsHead = null, wrap = null, onLocate = null, watching = false, oriOn = false;
-  const ARROW = `<img src="/static/nav_arrow.webp?v=4" width="54" height="54" alt="" draggable="false" style="display:block;pointer-events:none">`;
+  const ARROW = `<img src="/static/nav_arrow.webp?v=4r" width="54" height="54" alt="" draggable="false" style="display:block;pointer-events:none">`;
   const LOC = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="M21.5 2.5 L2.8 10.3 L11 12.9 L13.7 21.2 Z" fill="#16161a" stroke="#16161a" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   const COMP = `<svg viewBox="0 0 40 40" width="34" height="34"><path d="M20 4 L26 20 L14 20 Z" fill="#ff3b30"/><path d="M20 36 L26 20 L14 20 Z" fill="#c9c9cf"/><circle cx="20" cy="20" r="2.6" fill="#fff"/></svg>`;
   // Жүргүнчүдө жебе жок — жөн гана «сиз бул жердесиз» деген тегерек чекит
@@ -319,7 +319,7 @@ window.NAV = (function () {
     window.NAV_ACCEPT = accept;
     map = m; onLocate = (opts && opts.onLocate) || null; compFn = (opts && opts.onComp) || null; onFix = (opts && opts.onFix) || null; single = !!(opts && opts.single);
     wrap = document.createElement("div"); wrap.className = "navbtns"; wrap.id = "navBtns";
-    wrap.innerHTML = `<button class="navb sat" id="navSat" aria-label="Спутник / Карта"><img src="/static/ic_sat.webp?v=24" alt="" style="width:44px;height:30px;object-fit:contain"></button><button class="navb hide" id="navComp" aria-label="Компас (түндүк)">${COMP}</button><button class="navb" id="navLoc" aria-label="Мен турган жер">${LOC}</button>`;
+    wrap.innerHTML = `<button class="navb sat" id="navSat" aria-label="Спутник / Карта"><img src="/static/ic_sat.webp?v=24r" alt="" style="width:44px;height:30px;object-fit:contain"></button><button class="navb hide" id="navComp" aria-label="Компас (түндүк)">${COMP}</button><button class="navb" id="navLoc" aria-label="Мен турган жер">${LOC}</button>`;
     document.body.appendChild(wrap);
     satInit(m, wrap.querySelector("#navSat"));
     wrap.querySelector("#navComp").firstChild.style.transition = "transform .2s linear";
@@ -348,7 +348,7 @@ function satInit(map, btn) {
     if (on) sat.addTo(map);
     else if (sat) map.removeLayer(sat);
     if (map.getContainer) map.getContainer().classList.toggle("satmode", on);
-    btn.innerHTML = `<img src="/static/${on ? "c_map" : "ic_sat"}.webp?v=24" alt="" style="width:44px;height:30px;object-fit:contain">`; btn.classList.toggle("on", on);
+    btn.innerHTML = `<img src="/static/${on ? "c_map" : "ic_sat"}.webp?v=24r" alt="" style="width:44px;height:30px;object-fit:contain">`; btn.classList.toggle("on", on);
     btn.setAttribute("aria-label", on ? "Картага өтүү" : "Спутникке өтүү");
   };
   btn.onclick = () => { on = !on; try { localStorage.mapSat = on ? "1" : "0"; } catch (e) {} apply();

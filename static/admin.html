@@ -1216,7 +1216,7 @@ function vForm(V, k) {            // k жок — жаңы сөз; k бар — 
 async function viewVoice() {
   const V = await api("/api/voice?set=" + VSET), n = V.keys.filter(k => k.have).length; EVT = {}; (V.events || []).forEach(e => EVT[e.k] = e.t); const IC = {1:"👨", 2:"👨", 3:"👩", 4:"👩"};
   $("#main").innerHTML = `<div class="panel"><h3>🎙 Кыргызча үн — 4 адамдын үнү, айдоочу Кабинеттен тандайт</h3>
-    <div class="vsets">${V.sets.map(x => `<button data-vset="${x.id}" class="${x.id === V.set ? "on" : ""}"><img src="/static/vs_${x.id}.webp?v=3" alt=""><b>${esc(x.name)}</b><small>${x.have.length}/${V.total}</small></button>`).join("")}</div>
+    <div class="vsets">${V.sets.map(x => `<button data-vset="${x.id}" class="${x.id === V.set ? "on" : ""}"><img src="/static/vs_${x.id}.webp?v=3r" alt=""><b>${esc(x.name)}</b><small>${x.have.length}/${V.total}</small></button>`).join("")}</div>
     <div class="item"><div class="main"><b>${esc(V.sets[V.set - 1].name)}: ${n} / ${V.keys.length} жазылды</b><span class="muted">Ар бир сөздү тынч жерде, телефонго жакын, кадимки ылдамдыкта айтыңыз.
       Башы-аягындагы тынчтык өзү кесилет, үн катуулугу теңделет. Жазыла элек сөздү айдоочунун телефонунун үнү окуйт.</span>
       <div class="vbar"><i style="width:${Math.round(100 * n / V.keys.length)}%"></i></div></div></div>
@@ -1385,6 +1385,6 @@ async function dispPanel() {
 boot();
 </script>
 <script src="/static/upd.js?v=1"></script>
-<script src="/static/emo.js?v=11"></script>
+<script src="/static/emo.js?v=7"></script>
 </body>
 </html>
