@@ -954,7 +954,7 @@ async function viewQuote() {
     $("#dTaxi").onclick = () => { S.cls = "econom"; viewQuote(); }; $("#back").onclick = () => viewIdle({keep:true}); return;
   }
   if (!q.classes.some(c => c.id === S.cls && !c.off)) S.cls = q.classes.find(c => !c.off).id;
-  const ICON = {econom:'<img class="clsimg side" src="/static/car_sary.webp?v=4" alt="">', comfort:'<img class="clsimg side" src="/static/car_kara.webp?v=4" alt="">', minivan:"🚐",
+  const ICON = {econom:'<img class="clsimg side" src="/static/car_sary.webp?v=5" alt="">', comfort:'<img class="clsimg side" src="/static/car_kara.webp?v=5" alt="">', minivan:"🚐",
     delivery:'<img class="clsimg" src="/static/h_box.webp?v=31" alt="">'};
   const stTxt = q.stops ? ` · 🔁 ${q.stops} токтоочу жер${q.stop_fee ? ` (+${q.stop_fee * q.stops} с)` : ""}` : "";
   const sub = q.price ? `${q.dist_km} км${stTxt} · ~${q.minutes} мүн${q.peak && !q.fixed ? " · 🚦 пик саат" : ""}` : `отуруу ${Math.round(q.tariff.base)} с + ${Math.round(q.tariff.per_km)} с/км`;
@@ -989,7 +989,7 @@ async function viewQuote() {
     if (S.openWhen && $("#whenOpen")) $("#whenOpen").click(); if (S.openOther && $("#otherOpen")) $("#otherOpen").click(); S.openWhen = S.openOther = false; }, 0);
   $("#hnF").oninput = e => S.hnF = e.target.value; $("#hnT").oninput = e => S.hnT = e.target.value;
   $("#lmF").oninput = e => S.lmF = e.target.value; $("#lmT").oninput = e => S.lmT = e.target.value;
-  const HERO = {econom:["r_car.webp?v=31", "Эконом", "Эң арзан тариф"], comfort:["car_kara.webp?v=4", "Комфорт", "Кенен жана жаңы унаалар"],
+  const HERO = {econom:["r_car.webp?v=31", "Эконом", "Эң арзан тариф"], comfort:["car_kara.webp?v=5", "Комфорт", "Кенен жана жаңы унаалар"],
     minivan:["r_car.webp?v=31", "Минивэн", "6–7 орун"], delivery:["h_box.webp?v=31", "Жеткирүү", "Буюм, документ"]};
   $("#noCall").onchange = e => S.noCall = e.target.checked;
   const paint = () => {
