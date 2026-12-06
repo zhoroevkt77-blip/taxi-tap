@@ -1539,7 +1539,7 @@ function tripSvg(r) {
   return `<svg class="tmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${st}
     <path d="M${A[0]},${A[1]} Q${mx},${my} ${B[0]},${B[1]}" class="rt0"/><path d="M${A[0]},${A[1]} Q${mx},${my} ${B[0]},${B[1]}" class="rt"/>
     <circle cx="${A[0]}" cy="${A[1]}" r="9" class="pa"/><text x="${A[0]}" y="${A[1] + 4}" class="ta">А</text>
-    <image href="/static/c_taxi.webp?v=31" x="${B[0] - 26}" y="${B[1] - 30}" width="52" height="34"/>
+    <image href="/static/r_car.webp?v=31" x="${B[0] - 26}" y="${B[1] - 30}" width="52" height="34"/>
     <circle cx="${B[0]}" cy="${B[1] + 8}" r="5" class="pb"/></svg>`;
 }
 // Айдоочу/парк ээси гана көрөт — кичине баскыч (жүргүнчүлөргө — кабинетте «Таксиде иштөө»)
@@ -1564,6 +1564,6 @@ boot();
 </script>
 <script src="/static/upd.js?v=1"></script>
 <script>document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("tg")) try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} });</script>
-<script src="/static/emo.js?v=10"></script>
+<script src="/static/emo.js?v=11"></script>
 </body>
 </html>

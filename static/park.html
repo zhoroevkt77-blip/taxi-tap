@@ -294,7 +294,7 @@ const hrs = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60)
 const ago = t => { if (!t) return ""; const s = Date.now() / 1000 - t; return s < 120 ? "азыр" : s < 3600 ? Math.round(s / 60) + " мүн мурун" : s < 86400 ? Math.round(s / 3600) + " саат мурун" : Math.round(s / 86400) + " күн мурун"; };
 const STN = {free:'<i class="sdot f"></i>Бош', busy:'<i class="sdot b"></i>Заказда', off:'<i class="sdot o"></i>Эс алууда'};
 function drvBox() {
-  if (!BOX) { BOX = document.createElement("div"); BOX.className = "card"; BOX.innerHTML = `<h2 class="ih"><img src="/static/c_taxi.webp?v=24" alt="">Айдоочулар</h2>
+  if (!BOX) { BOX = document.createElement("div"); BOX.className = "card"; BOX.innerHTML = `<h2 class="ih"><img src="/static/c_taxi.webp?v=32" alt="">Айдоочулар</h2>
     <div class="tabs2"><button data-dt="stats" class="ib2"><img src="/static/ic_chart.webp?v=24" alt="">Статистика</button><button data-dt="map" class="ib2"><img src="/static/c_map.webp?v=24" alt="">Карта</button></div>
     <div id="dStats"></div><div id="dMap" style="display:none"><div class="chips" id="mChips"></div><div id="pmap"></div><div class="mlist" id="mList"></div>
     <p class="muted" style="font-size:13px;margin:8px 0 0">Ар 15 секундда жаңыланат. Эс алуудагы айдоочунун акыркы жери болжолдуу көрсөтүлөт. Жүргүнчүнүн маалыматы көрүнбөйт.</p></div>`;
