@@ -53,6 +53,9 @@ td input.f{padding:7px 8px;max-width:90px;min-width:58px}
 .err{color:var(--bad);font-size:15px;min-height:18px;margin-top:6px}
 .proof{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--paper);cursor:zoom-in}
 .mk{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.leaflet-tooltip.bortwrap{background:#fff;border:2px solid #16161a;border-radius:6px;box-shadow:none;padding:0 5px;color:#16161a}
+.leaflet-tooltip.bortwrap::before{display:none}
+.bortlbl{font-size:12px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
 .hide{display:none!important}
 .bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:14px 14px 0}
 .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:var(--soft)}
@@ -289,7 +292,7 @@ function drawMap() {
   const ago = s => s < 3600 ? Math.max(1, Math.round(s / 60)) + " мүн" : Math.round(s / 3600) + " саат";
   if (!$("#restT") || $("#restT").checked) (O.resting || []).forEach(d => L.marker(d.pos, {icon:dot("#9a9aa5"), zIndexOffset:-500})
     .bindTooltip(`😴 ${esc(d.name)} · ${esc(d.plate || "")}<br>линиядан ${ago(d.ago)} мурун чыккан`).addTo(lyr));
-  O.drivers.forEach(d => { pts.push(d.pos); L.marker(d.pos, {icon:dot(d.busy ? "#17365C" : "#1D9E75")}).bindTooltip(`${esc(d.name)} · ${esc(d.plate)}`).addTo(lyr); });
+  O.drivers.forEach(d => { pts.push(d.pos); L.marker(d.pos, {icon:dot(d.busy ? "#17365C" : "#1D9E75")}).bindTooltip(`<span class="bortlbl">${kgPlate(d.plate) || esc(d.plate || "")}</span>`, {permanent:true, direction:"bottom", offset:[0, 10], className:"bortwrap", interactive:false}).addTo(lyr); });
   O.rides.forEach(r => {
     if (["searching", "accepted", "arrived"].includes(r.status)) { pts.push(r.p); L.marker(r.p, {icon:dot(r.status === "searching" ? "#C9A03A" : "#378ADD")}).bindTooltip(`№${r.id} · ${esc(r.passenger)}`).addTo(lyr); }
   });
